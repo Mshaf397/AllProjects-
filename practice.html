@@ -386,16 +386,16 @@
                 <!-- High-Precision Primary Metrics (Step=any for high precision) -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-slate-400 text-xs mb-1">Radius (0.1 - 25)</label>
-                        <input type="number" id="input-radius" step="any" min="0.1" max="25" value="2.0" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <label class="block text-slate-400 text-xs mb-1">Radius</label>
+                        <input type="number" id="input-radius" step="any" min="0.00000000000001" max="250" value="2.0" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                     <div>
                         <label class="block text-slate-400 text-xs mb-1">Semi-Major Axis (a)</label>
-                        <input type="number" id="input-distance" step="any" min="0" max="1000" value="45" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <input type="number" id="input-distance" step="any" min="0" value="45" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                     <div class="col-span-2 sm:col-span-1">
                         <label class="block text-slate-400 text-xs mb-1">Sidereal Period (Days)</label>
-                        <input type="number" id="input-period" step="any" min="0" max="2000000" value="500" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <input type="number" id="input-period" step="any" min="0" max="200000000000000" value="500" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                 </div>
 
@@ -446,7 +446,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="0 = Circular, 0.99 = Highly Elliptical">Eccentricity (e)</label>
-                                <input type="number" id="input-eccentricity" step="any" min="0" max="0.98" value="0.0167" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <input type="number" id="input-eccentricity" step="any" min="0" max="0.99999999999999999" value="0.0167" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Orbital plane tilt relative to reference ecliptic">Inclination i (°)</label>
@@ -486,7 +486,7 @@
                             </div>
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Polar Flattening f = (a - c)/a (Visually deforms mesh!)">Oblateness (f)</label>
-                                <input type="number" id="input-flattening" step="any" min="0" max="0.45" value="0.00335" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <input type="number" id="input-flattening" step="any" min="0" max="1" value="0.00335" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Dynamic Form Factor J₂ (Drives Nodal Precession)">J₂ Harmonic (×10⁻³)</label>
@@ -494,14 +494,14 @@
                             </div>
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Bond Albedo (0.0 to 1.0)">Bond Albedo (A)</label>
-                                <input type="number" id="input-albedo" step="any" min="0" max="0.99" value="0.306" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <input type="number" id="input-albedo" step="any" min="0" max="1" value="0.306" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Geometric Albedo (p)">Geom. Albedo (p)</label>
-                                <input type="number" id="input-geom-albedo" step="any" min="0" max="1.5" value="0.367" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <input type="number" id="input-geom-albedo" step="any" min="0" value="0.367" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Bulk Mean Density (g/cm³)">Bulk Density (g/cm³)</label>
@@ -524,7 +524,7 @@
                         </label>
                         <div class="flex items-center gap-2">
                             <label class="text-xs text-slate-400">Moons:</label>
-                            <input type="number" id="input-moon-count" min="0" max="8" value="0" class="w-16 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-white font-mono text-xs text-center">
+                            <input type="number" id="input-moon-count" min="0" value="0" class="w-16 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-white font-mono text-xs text-center">
                         </div>
                     </div>
                 </div>
