@@ -229,15 +229,15 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/5">
                 <div class="text-slate-400 mb-0.5">Semi-Major Axis (a)</div>
-                <div id="info-dist" class="font-semibold text-white font-mono">28.000000 units</div>
+                <div id="info-dist" class="font-semibold text-white font-mono">1.000000 AU</div>
             </div>
             <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/5">
-                <div class="text-slate-400 mb-0.5">Sidereal Period (P)</div>
+                <div class="text-slate-400 mb-0.5">Revolution Period</div>
                 <div id="info-period" class="font-semibold text-white font-mono">365.25636 d</div>
             </div>
             <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/5">
                 <div class="text-slate-400 mb-0.5">Equatorial Radius</div>
-                <div id="info-radius" class="font-semibold text-white font-mono">1.850000 units</div>
+                <div id="info-radius" class="font-semibold text-white font-mono">1.8500 units</div>
             </div>
             <div class="bg-slate-900/60 rounded-xl p-2.5 border border-white/5">
                 <div class="text-slate-400 mb-0.5">Satellites / Rings</div>
@@ -245,7 +245,35 @@
             </div>
         </div>
 
-        <!-- Advanced Mode Live Ephemeris & Obscure Physical Parameters -->
+        <!-- Planetary Time Section -->
+        <div class="mt-3 pt-3 border-t border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-regular fa-clock"></i> Planetary Time & Calendar
+                </span>
+                <span id="info-local-clock" class="text-[11px] font-mono text-emerald-300 font-semibold">Day 1 • 00:00</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="bg-slate-900/60 rounded-xl p-2 border border-white/5">
+                    <div class="text-slate-400 text-[10px] mb-0.5">Revolution</div>
+                    <div id="info-rev-period" class="font-semibold text-white font-mono text-[11px]">365.26 d</div>
+                </div>
+                <div class="bg-slate-900/60 rounded-xl p-2 border border-white/5">
+                    <div class="text-slate-400 text-[10px] mb-0.5">Rotation</div>
+                    <div id="info-rot-period" class="font-semibold text-white font-mono text-[11px]">23.9345 h</div>
+                </div>
+                <div class="bg-slate-900/60 rounded-xl p-2 border border-white/5">
+                    <div class="text-slate-400 text-[10px] mb-0.5">Hours / Day</div>
+                    <div id="info-hours-day" class="font-semibold text-white font-mono text-[11px]">24 hrs</div>
+                </div>
+            </div>
+            <div class="bg-slate-900/50 rounded-xl px-2.5 py-1.5 border border-white/5 flex justify-between items-center text-[11px] font-mono">
+                <span class="text-slate-400">Local Year Length:</span>
+                <span id="info-local-year" class="text-sky-200">365.26 local days</span>
+            </div>
+        </div>
+
+        <!-- Advanced Mode Live Ephemeris & Wikipedia Infobox Physical Parameters -->
         <div id="adv-telemetry-section" class="hidden mt-4 pt-3 border-t border-purple-500/30 space-y-3">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
@@ -278,10 +306,10 @@
                 </div>
             </div>
 
-            <!-- Obscure Orbital & Geophysical Constants -->
+            <!-- Orbital & Physical Characteristics (Wikipedia Infobox Aligned) -->
             <div class="pt-1">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5 mb-2">
-                    <i class="fa-solid fa-microscope"></i> Geophysical & Orbital Elements
+                    <i class="fa-solid fa-microscope"></i> Orbital & Physical Characteristics
                 </span>
                 <div class="bg-slate-950/70 rounded-xl p-2.5 border border-white/10 space-y-1.5 text-[11px] font-mono">
                     <div class="flex justify-between">
@@ -297,25 +325,29 @@
                         <span id="adv-el-om" class="text-white">174.9000°</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Arg. of Periapsis (ω):</span>
+                        <span class="text-slate-400">Arg. of Perihelion (ω):</span>
                         <span id="adv-el-w" class="text-white">288.1000°</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Semi-Latus Rectum (p):</span>
-                        <span id="adv-el-p" class="text-white">0.999721 AU</span>
+                        <span class="text-slate-400">Mean Anomaly (M₀):</span>
+                        <span id="adv-el-m0" class="text-white">357.5172°</span>
                     </div>
                     <div class="border-t border-white/10 my-1"></div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Mass (M⊕ / kg):</span>
-                        <span id="adv-phys-mass" class="text-amber-300">1.0000 M⊕</span>
+                        <span class="text-slate-400">Mass (M⊕):</span>
+                        <span id="adv-phys-mass" class="text-amber-300">1.00000 M⊕</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">Oblateness / Flattening (f):</span>
+                        <span class="text-slate-400">Mean Density:</span>
+                        <span id="adv-phys-density" class="text-white">5.514 g/cm³</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Flattening (f):</span>
                         <span id="adv-phys-flat" class="text-white">0.0033528</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-400">J₂ Gravitational Harmonic:</span>
-                        <span id="adv-phys-j2" class="text-white">1.08263e-3</span>
+                        <span class="text-slate-400">Axial Tilt:</span>
+                        <span id="adv-phys-tilt" class="text-white">23.4393°</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Bond / Geom. Albedo:</span>
@@ -323,26 +355,18 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Equilibrium Temp (T_eq):</span>
-                        <span id="adv-phys-temp" class="text-rose-300">254.3 K</span>
+                        <span id="adv-phys-temp" class="text-rose-300">254.30 K</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Hill Sphere Radius (r_H):</span>
-                        <span id="adv-phys-hill" class="text-emerald-300">0.00983 AU</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-400">Fluid Roche Limit (d_R):</span>
-                        <span id="adv-phys-roche" class="text-sky-300">18,380 km</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-400">Nodal Precession (dΩ/dt):</span>
-                        <span id="adv-phys-prec" class="text-purple-300">-0.0000°/yr</span>
+                        <span id="adv-phys-hill" class="text-emerald-300">0.009830 AU</span>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Celestial Body Builder / Editor Modal (With High-Precision Advanced Tab) -->
+    <!-- Celestial Body Builder / Editor Modal (Wikipedia Infobox Inputs + Planetary Time) -->
     <div id="builder-modal" class="fixed inset-0 z-40 modal-backdrop hidden flex items-center justify-center p-4">
         <div class="glass rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 border border-white/15">
             <div class="flex justify-between items-center mb-4">
@@ -352,7 +376,7 @@
                     </div>
                     <div>
                         <h2 id="builder-modal-title" class="text-lg font-bold text-white leading-tight">Add Celestial Body</h2>
-                        <p id="builder-subtitle" class="text-[11px] text-slate-400">Standard & Keplerian Precision Builder</p>
+                        <p id="builder-subtitle" class="text-[11px] text-slate-400">Wikipedia Infobox Parameters & Planetary Time</p>
                     </div>
                 </div>
                 <button id="close-builder" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
@@ -383,26 +407,50 @@
                     </div>
                 </div>
 
-                <!-- High-Precision Primary Metrics (Step=any for high precision) -->
+                <!-- Primary Physical & Orbital Metrics (Wikipedia Infobox) -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-slate-400 text-xs mb-1">Radius</label>
-                        <input type="number" id="input-radius" step="any" min="0.00000000000001" max="250" value="2.0" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <label class="block text-slate-400 text-xs mb-1">Mean Radius (Scene Units)</label>
+                        <input type="number" id="input-radius" step="any" min="0.00000000000001" value="2.0" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                     <div>
-                        <label class="block text-slate-400 text-xs mb-1">Semi-Major Axis (a)</label>
-                        <input type="number" id="input-distance" step="any" min="0" value="45" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <label class="block text-slate-400 text-xs mb-1">Semi-Major Axis (AU)</label>
+                        <input type="number" id="input-au" step="any" min="0" value="1.00000011" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                     <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-slate-400 text-xs mb-1">Sidereal Period (Days)</label>
-                        <input type="number" id="input-period" step="any" min="0" max="200000000000000" value="500" required class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        <label class="block text-slate-400 text-xs mb-1">Axial Tilt / Obliquity (°)</label>
+                        <input type="number" id="input-tilt" step="any" min="0" value="15" class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
                     </div>
                 </div>
 
-                <!-- Visuals & Axial Tilt -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <!-- PLANETARY TIME SECTION (No max values, step="any") -->
+                <div class="rounded-2xl border border-sky-500/35 bg-sky-950/20 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock"></i> Planetary Time
+                        </span>
+                        <span class="text-[10px] text-slate-400">Orbital & Rotational Periodicity</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-300 text-xs mb-1" title="Orbital / Revolution Period in Earth Days">Revolution Period (Earth days)</label>
+                            <input type="number" id="input-period" step="any" min="0" value="365.256363" required class="w-full bg-slate-950/90 border border-sky-500/30 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 text-xs mb-1" title="Sidereal Rotation Period in Earth Hours (negative for retrograde)">Rotation Period (Earth hours)</label>
+                            <input type="number" id="input-rotation-hours" step="any" value="23.9344696" required class="w-full bg-slate-950/90 border border-sky-500/30 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 text-xs mb-1" title="Whole number of hours in the planet's day">Hours in Day (whole number)</label>
+                            <input type="number" id="input-hours-in-day" step="any" min="1" value="24" required class="w-full bg-slate-950/90 border border-sky-500/30 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Appearance (Required for 3D rendering) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-slate-400 text-xs mb-1">Surface Style</label>
+                        <label class="block text-slate-400 text-xs mb-1">Surface Appearance</label>
                         <select id="input-texture" class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400">
                             <option value="earth">Oceanic / Continents</option>
                             <option value="cratered">Rocky / Cratered</option>
@@ -423,17 +471,13 @@
                             <span id="color-hex-label" class="text-xs font-mono text-slate-300">#38bdf8</span>
                         </div>
                     </div>
-                    <div class="col-span-2 sm:col-span-1">
-                        <label class="block text-slate-400 text-xs mb-1">Obliquity / Tilt (°)</label>
-                        <input type="number" id="input-tilt" step="any" min="0" max="180" value="15" class="w-full bg-slate-900/80 border border-white/10 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-sky-400">
-                    </div>
                 </div>
 
-                <!-- ADVANCED ASTROPHYSICS PARAMETERS SECTION (Expanded in Advanced Mode or via toggle) -->
+                <!-- WIKIPEDIA INFOBOX ORBITAL & PHYSICAL CHARACTERISTICS -->
                 <div class="rounded-2xl border border-purple-500/35 bg-purple-950/20 p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-atom"></i> High-Precision Keplerian & Obscure Parameters
+                            <i class="fa-solid fa-atom"></i> Orbital & Physical Characteristics (Wikipedia Infobox)
                         </span>
                         <button type="button" id="btn-toggle-builder-adv" class="text-[11px] text-purple-300 hover:text-white underline">
                             Show / Hide
@@ -441,81 +485,59 @@
                     </div>
 
                     <div id="builder-adv-fields" class="space-y-3 pt-1">
-                        <!-- 6 Keplerian Orbital Elements -->
-                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Keplerian Orbital Elements (J2000)</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="0 = Circular, 0.99 = Highly Elliptical">Eccentricity (e)</label>
-                                <input type="number" id="input-eccentricity" step="any" min="0" max="0.99999999999999999" value="0.0167" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Orbital plane tilt relative to reference ecliptic">Inclination i (°)</label>
-                                <input type="number" id="input-inclination" step="any" min="-180" max="180" value="0.00005" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Longitude of Ascending Node (Ω)">Asc. Node Ω (°)</label>
-                                <input type="number" id="input-asc-node" step="any" min="0" max="360" value="174.9" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Argument of Periapsis (ω)">Arg. Periapsis ω (°)</label>
-                                <input type="number" id="input-arg-periapsis" step="any" min="0" max="360" value="288.1" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                        </div>
-
+                        <!-- Orbital Characteristics -->
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Orbital Characteristics (Epoch J2000)</div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Mean Anomaly at Epoch J2000 (M₀)">Mean Anomaly M₀ (°)</label>
-                                <input type="number" id="input-mean-anomaly" step="any" min="0" max="360" value="357.529" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Orbital Eccentricity">Eccentricity (e)</label>
+                                <input type="number" id="input-eccentricity" step="any" min="0" value="0.0167" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Semi-Major Axis in Astronomical Units">Physical a (AU)</label>
-                                <input type="number" id="input-au" step="any" min="0" max="500" value="1.00000011" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Orbital Inclination to Ecliptic (°)">Inclination i (°)</label>
+                                <input type="number" id="input-inclination" step="any" value="0.00005" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
-                            <div class="col-span-2 sm:col-span-1">
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Sidereal Axial Rotation Speed (rad/frame)">Sidereal Spin Rate</label>
-                                <input type="number" id="input-spin" step="any" min="-1" max="1" value="0.02" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Longitude of Ascending Node (Ω)">Long. Asc. Node Ω (°)</label>
+                                <input type="number" id="input-asc-node" step="any" value="174.9" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Argument of Perihelion (ω)">Arg. Perihelion ω (°)</label>
+                                <input type="number" id="input-arg-periapsis" step="any" value="288.1" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                            </div>
+                            <div class="col-span-2 sm:col-span-2">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Mean Anomaly at Epoch J2000 (M₀)">Mean Anomaly M₀ (°)</label>
+                                <input type="number" id="input-mean-anomaly" step="any" value="357.529" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                         </div>
 
-                        <!-- Obscure Geophysical & Radiative Parameters -->
-                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider pt-1">Obscure Geophysical & Harmonic Constants</div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- Physical Characteristics -->
+                        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider pt-1">Physical Characteristics</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             <div>
                                 <label class="block text-slate-400 text-[11px] mb-1" title="Planetary Mass in Earth Masses (M⊕)">Mass (M⊕)</label>
-                                <input type="number" id="input-mass" step="any" min="0.000001" max="1000000" value="1.0" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <input type="number" id="input-mass" step="any" min="0" value="1.0" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Polar Flattening f = (a - c)/a (Visually deforms mesh!)">Oblateness (f)</label>
-                                <input type="number" id="input-flattening" step="any" min="0" max="1" value="0.00335" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Mean Density (g/cm³)">Mean Density (g/cm³)</label>
+                                <input type="number" id="input-density" step="any" min="0" value="5.514" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Dynamic Form Factor J₂ (Drives Nodal Precession)">J₂ Harmonic (×10⁻³)</label>
-                                <input type="number" id="input-j2" step="any" min="0" max="50" value="1.08263" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Flattening / Oblateness f = (a - c)/a">Flattening (f)</label>
+                                <input type="number" id="input-flattening" step="any" min="0" value="0.00335" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Bond Albedo (0.0 to 1.0)">Bond Albedo (A)</label>
-                                <input type="number" id="input-albedo" step="any" min="0" max="1" value="0.306" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Bond Albedo">Bond Albedo</label>
+                                <input type="number" id="input-albedo" step="any" min="0" value="0.306" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Geometric Albedo (p)">Geom. Albedo (p)</label>
+                            <div class="col-span-2 sm:col-span-2">
+                                <label class="block text-slate-400 text-[11px] mb-1" title="Geometric Albedo">Geometric Albedo</label>
                                 <input type="number" id="input-geom-albedo" step="any" min="0" value="0.367" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                            <div>
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Bulk Mean Density (g/cm³)">Bulk Density (g/cm³)</label>
-                                <input type="number" id="input-density" step="any" min="0.1" max="30" value="5.514" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
-                            </div>
-                            <div class="col-span-2 sm:col-span-1">
-                                <label class="block text-slate-400 text-[11px] mb-1" title="Atmospheric Scale Height H (km)">Atm. Scale H (km)</label>
-                                <input type="number" id="input-scale-height" step="any" min="0" max="500" value="8.5" class="w-full bg-slate-950/90 border border-purple-500/25 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-purple-400">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Rings & Moons Config -->
+                <!-- Rings & Known Satellites (Moons) Config -->
                 <div class="bg-slate-900/50 rounded-2xl p-3 border border-white/5 space-y-3">
                     <div class="flex items-center justify-between">
                         <label class="flex items-center gap-2 cursor-pointer text-slate-200 text-xs font-medium">
@@ -523,8 +545,8 @@
                             <span>Planetary Ring System</span>
                         </label>
                         <div class="flex items-center gap-2">
-                            <label class="text-xs text-slate-400">Moons:</label>
-                            <input type="number" id="input-moon-count" min="0" value="0" class="w-16 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-white font-mono text-xs text-center">
+                            <label class="text-xs text-slate-400">Known Satellites:</label>
+                            <input type="number" id="input-moon-count" step="1" min="0" value="0" class="w-20 bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-white font-mono text-xs text-center">
                         </div>
                     </div>
                 </div>
@@ -659,7 +681,7 @@
     </footer>
 
     <script>
-        // --- 1. SOLAR SYSTEM PRESETS & DEFAULT DATA WITH HIGH-PRECISION ASTROPHYSICS PARAMETERS ---
+        // --- 1. SOLAR SYSTEM PRESETS & DEFAULT DATA WITH PLANETARY TIME & WIKIPEDIA INFOBOX PARAMETERS ---
         const DEFAULT_SOL_SYSTEM = {
             systemName: 'SOLAR SYSTEM',
             starLuminositySolar: 1.0,
@@ -674,20 +696,19 @@
                     distance: 0,
                     semiMajorAxisAU: 0,
                     orbitalPeriod: 0,
+                    rotationPeriodHours: 609.12,
+                    hoursInDay: 24,
                     eccentricity: 0,
                     inclination: 0,
                     ascNode: 0,
                     argPeriapsis: 0,
                     meanAnomaly0: 0,
-                    rotationSpeed: 0.004,
                     tilt: 7.25,
                     massEarth: 332946.0487,
                     flattening: 0.00005,
-                    j2: 0.00022,
                     bondAlbedo: 0.0,
                     geomAlbedo: 0.0,
                     density: 1.408,
-                    scaleHeightKm: 150,
                     color: '#fbbf24',
                     desc: 'The G2V main-sequence star at the barycenter of our Solar System. Contains 99.86% of the known system mass.',
                     textureType: 'sun',
@@ -702,20 +723,19 @@
                     distance: 14,
                     semiMajorAxisAU: 0.38709893,
                     orbitalPeriod: 87.9691,
+                    rotationPeriodHours: 1407.6,
+                    hoursInDay: 4224,
                     eccentricity: 0.20563069,
                     inclination: 7.00487,
                     ascNode: 48.33167,
                     argPeriapsis: 29.12478,
                     meanAnomaly0: 174.796,
-                    rotationSpeed: 0.002,
                     tilt: 0.034,
                     massEarth: 0.055274,
                     flattening: 0.0009,
-                    j2: 0.0503,
                     bondAlbedo: 0.088,
                     geomAlbedo: 0.142,
                     density: 5.427,
-                    scaleHeightKm: 0.0,
                     color: '#9ca3af',
                     desc: 'The smallest and innermost planet, locked in a 3:2 spin-orbit resonance with high orbital eccentricity (e = 0.2056).',
                     textureType: 'cratered',
@@ -730,20 +750,19 @@
                     distance: 20,
                     semiMajorAxisAU: 0.72333199,
                     orbitalPeriod: 224.701,
+                    rotationPeriodHours: -5832.5,
+                    hoursInDay: 2802,
                     eccentricity: 0.00677323,
                     inclination: 3.39471,
                     ascNode: 76.68069,
                     argPeriapsis: 54.85229,
                     meanAnomaly0: 50.115,
-                    rotationSpeed: -0.0015,
                     tilt: 177.36,
                     massEarth: 0.815,
                     flattening: 0.00001,
-                    j2: 0.004458,
                     bondAlbedo: 0.76,
                     geomAlbedo: 0.689,
                     density: 5.243,
-                    scaleHeightKm: 15.9,
                     color: '#fde047',
                     desc: 'Wrapped in super-rotating sulfuric acid clouds with the most circular orbit (e = 0.0068) and retrograde axial rotation.',
                     textureType: 'cloudy',
@@ -758,20 +777,19 @@
                     distance: 28,
                     semiMajorAxisAU: 1.00000011,
                     orbitalPeriod: 365.256363,
+                    rotationPeriodHours: 23.9344696,
+                    hoursInDay: 24,
                     eccentricity: 0.01671022,
                     inclination: 0.00005,
                     ascNode: 348.73936,
                     argPeriapsis: 114.20783,
                     meanAnomaly0: 357.51716,
-                    rotationSpeed: 0.02,
                     tilt: 23.439281,
                     massEarth: 1.0,
                     flattening: 0.0033528,
-                    j2: 1.08263,
                     bondAlbedo: 0.306,
                     geomAlbedo: 0.367,
                     density: 5.514,
-                    scaleHeightKm: 8.5,
                     color: '#3b82f6',
                     desc: 'Our home world and the only astronomical object known to harbor life. About 71% of Earth\'s surface is covered with liquid water.',
                     textureType: 'earth',
@@ -788,20 +806,19 @@
                     distance: 36,
                     semiMajorAxisAU: 1.52366231,
                     orbitalPeriod: 686.971,
+                    rotationPeriodHours: 24.6229,
+                    hoursInDay: 25,
                     eccentricity: 0.09341233,
                     inclination: 1.85061,
                     ascNode: 49.57854,
                     argPeriapsis: 286.4623,
                     meanAnomaly0: 19.373,
-                    rotationSpeed: 0.019,
                     tilt: 25.19,
                     massEarth: 0.107447,
                     flattening: 0.00589,
-                    j2: 1.96045,
                     bondAlbedo: 0.25,
                     geomAlbedo: 0.17,
                     density: 3.9335,
-                    scaleHeightKm: 11.1,
                     color: '#ef4444',
                     desc: 'The fourth planet from the Sun, characterized by pronounced orbital eccentricity (e = 0.0934) and seasonal polar CO₂ caps.',
                     textureType: 'mars',
@@ -816,20 +833,19 @@
                     distance: 54,
                     semiMajorAxisAU: 5.20336301,
                     orbitalPeriod: 4332.59,
+                    rotationPeriodHours: 9.925,
+                    hoursInDay: 10,
                     eccentricity: 0.04839266,
                     inclination: 1.3053,
                     ascNode: 100.55615,
                     argPeriapsis: 274.1977,
                     meanAnomaly0: 20.02,
-                    rotationSpeed: 0.045,
                     tilt: 3.13,
                     massEarth: 317.828,
                     flattening: 0.06487,
-                    j2: 14.696,
                     bondAlbedo: 0.503,
                     geomAlbedo: 0.538,
                     density: 1.326,
-                    scaleHeightKm: 27.0,
                     color: '#d97706',
                     desc: 'The largest planet in the Solar System. Rapid 9.9-hour rotation produces a visible polar flattening of f = 0.0649.',
                     textureType: 'banded_jupiter',
@@ -849,20 +865,19 @@
                     distance: 74,
                     semiMajorAxisAU: 9.53707032,
                     orbitalPeriod: 10759.22,
+                    rotationPeriodHours: 10.55,
+                    hoursInDay: 11,
                     eccentricity: 0.0541506,
                     inclination: 2.48446,
                     ascNode: 113.71504,
                     argPeriapsis: 338.7169,
                     meanAnomaly0: 317.02,
-                    rotationSpeed: 0.04,
                     tilt: 26.73,
                     massEarth: 95.159,
                     flattening: 0.09796,
-                    j2: 16.2907,
                     bondAlbedo: 0.342,
                     geomAlbedo: 0.499,
                     density: 0.687,
-                    scaleHeightKm: 59.5,
                     color: '#eab308',
                     desc: 'The most oblate planet in the Solar System (f = 0.0980), with a bulk density lower than liquid water (0.687 g/cm³).',
                     textureType: 'banded_saturn',
@@ -879,20 +894,19 @@
                     distance: 94,
                     semiMajorAxisAU: 19.19126393,
                     orbitalPeriod: 30688.5,
+                    rotationPeriodHours: -17.24,
+                    hoursInDay: 17,
                     eccentricity: 0.04716771,
                     inclination: 0.76986,
                     ascNode: 74.22988,
                     argPeriapsis: 96.73436,
                     meanAnomaly0: 142.2386,
-                    rotationSpeed: -0.028,
                     tilt: 97.77,
                     massEarth: 14.536,
                     flattening: 0.02293,
-                    j2: 3.5107,
                     bondAlbedo: 0.30,
                     geomAlbedo: 0.488,
                     density: 1.27,
-                    scaleHeightKm: 27.7,
                     color: '#38bdf8',
                     desc: 'An ice giant rotating with an extreme axial obliquity of 97.77°, rolling along its orbital plane.',
                     textureType: 'ice_uranus',
@@ -907,20 +921,19 @@
                     distance: 112,
                     semiMajorAxisAU: 30.06896348,
                     orbitalPeriod: 60195.0,
+                    rotationPeriodHours: 16.11,
+                    hoursInDay: 16,
                     eccentricity: 0.00858587,
                     inclination: 1.76917,
                     ascNode: 131.72169,
                     argPeriapsis: 273.24966,
                     meanAnomaly0: 256.228,
-                    rotationSpeed: 0.03,
                     tilt: 28.32,
                     massEarth: 17.147,
                     flattening: 0.01708,
-                    j2: 3.4084,
                     bondAlbedo: 0.29,
                     geomAlbedo: 0.442,
                     density: 1.638,
-                    scaleHeightKm: 19.7,
                     color: '#2563eb',
                     desc: 'The outermost major planet, emitting 2.61 times more internal heat than it receives from the Sun.',
                     textureType: 'ice_neptune',
@@ -943,20 +956,19 @@
                     distance: 132,
                     semiMajorAxisAU: 39.482,
                     orbitalPeriod: 90560.0,
+                    rotationPeriodHours: -153.2928,
+                    hoursInDay: 153,
                     eccentricity: 0.2488,
                     inclination: 17.16,
                     ascNode: 110.299,
                     argPeriapsis: 113.834,
                     meanAnomaly0: 14.53,
-                    rotationSpeed: -0.008,
                     tilt: 122.53,
                     massEarth: 0.00218,
                     flattening: 0.0001,
-                    j2: 0.01,
                     bondAlbedo: 0.49,
                     geomAlbedo: 0.52,
                     density: 1.854,
-                    scaleHeightKm: 50.0,
                     color: '#e2e8f0',
                     desc: 'Kuiper Belt dwarf planet in a 3:2 mean-motion resonance with Neptune, featuring high inclination (17.16°) and eccentricity (0.2488).',
                     textureType: 'cratered',
@@ -971,20 +983,19 @@
                     distance: 66,
                     semiMajorAxisAU: 17.834,
                     orbitalPeriod: 27510.0,
+                    rotationPeriodHours: 52.8,
+                    hoursInDay: 53,
                     eccentricity: 0.96714,
                     inclination: 162.26,
                     ascNode: 58.42,
                     argPeriapsis: 111.33,
                     meanAnomaly0: 38.38,
-                    rotationSpeed: 0.05,
                     tilt: 15,
                     massEarth: 3.68e-11,
                     flattening: 0.45,
-                    j2: 0.0,
                     bondAlbedo: 0.04,
                     geomAlbedo: 0.04,
                     density: 0.6,
-                    scaleHeightKm: 0,
                     color: '#67e8f9',
                     desc: 'Retrograde short-period comet (i = 162.26°, e = 0.9671) accelerating dramatically at perihelion via Kepler\'s Second Law.',
                     textureType: 'ice_uranus',
@@ -1004,13 +1015,13 @@
                 starMassSolar: 0.0898,
                 asteroidBelt: { enabled: false, innerRadius: 35, outerRadius: 40, count: 400 },
                 bodies: [
-                    { id: 'trappist-1', name: 'TRAPPIST-1', type: 'Star', radius: 5.5, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, rotationSpeed: 0.008, tilt: 0, massEarth: 29900, flattening: 0.0001, j2: 0.001, bondAlbedo: 0, geomAlbedo: 0, density: 75.0, scaleHeightKm: 20, color: '#ef4444', textureType: 'lava', desc: 'An ultra-cool M8V red dwarf star 40.66 light-years away hosting seven temperate terrestrial planets.' },
-                    { id: 't-b', name: 'TRAPPIST-1b', type: 'Exoplanet', radius: 1.4, distance: 12, semiMajorAxisAU: 0.01154, orbitalPeriod: 1.51087, eccentricity: 0.00622, inclination: 0.35, ascNode: 12, argPeriapsis: 45, meanAnomaly0: 0, rotationSpeed: 0.02, tilt: 0.1, massEarth: 1.374, flattening: 0.002, j2: 1.2, bondAlbedo: 0.05, geomAlbedo: 0.08, density: 5.42, scaleHeightKm: 0, color: '#f97316', textureType: 'lava', desc: 'Innermost rocky world experiencing intense tidal heating.' },
-                    { id: 't-c', name: 'TRAPPIST-1c', type: 'Exoplanet', radius: 1.38, distance: 16, semiMajorAxisAU: 0.01580, orbitalPeriod: 2.42193, eccentricity: 0.00654, inclination: 0.22, ascNode: 34, argPeriapsis: 110, meanAnomaly0: 60, rotationSpeed: 0.02, tilt: 0.2, massEarth: 1.308, flattening: 0.002, j2: 1.1, bondAlbedo: 0.55, geomAlbedo: 0.60, density: 5.44, scaleHeightKm: 9, color: '#eab308', textureType: 'cloudy', desc: 'Dense rocky planet with a thin oxygen-dominated atmosphere.' },
-                    { id: 't-d', name: 'TRAPPIST-1d', type: 'Exoplanet', radius: 1.1, distance: 21, semiMajorAxisAU: 0.02227, orbitalPeriod: 4.04921, eccentricity: 0.00837, inclination: 0.11, ascNode: 85, argPeriapsis: 200, meanAnomaly0: 120, rotationSpeed: 0.02, tilt: 0.3, massEarth: 0.388, flattening: 0.001, j2: 0.8, bondAlbedo: 0.32, geomAlbedo: 0.38, density: 4.35, scaleHeightKm: 11, color: '#38bdf8', textureType: 'earth', desc: 'Located on the inner edge of the habitable zone.' },
-                    { id: 't-e', name: 'TRAPPIST-1e', type: 'Exoplanet', radius: 1.25, distance: 27, semiMajorAxisAU: 0.02925, orbitalPeriod: 6.10101, eccentricity: 0.00510, inclination: 0.08, ascNode: 140, argPeriapsis: 260, meanAnomaly0: 195, rotationSpeed: 0.02, tilt: 0.1, massEarth: 0.692, flattening: 0.001, j2: 0.9, bondAlbedo: 0.30, geomAlbedo: 0.35, density: 4.90, scaleHeightKm: 8.8, color: '#22c55e', textureType: 'earth', desc: 'Prime candidate for liquid surface oceans and habitability.' },
-                    { id: 't-f', name: 'TRAPPIST-1f', type: 'Exoplanet', radius: 1.35, distance: 34, semiMajorAxisAU: 0.03849, orbitalPeriod: 9.20754, eccentricity: 0.01007, inclination: 0.15, ascNode: 210, argPeriapsis: 15, meanAnomaly0: 270, rotationSpeed: 0.02, tilt: 0.2, massEarth: 1.039, flattening: 0.002, j2: 1.0, bondAlbedo: 0.42, geomAlbedo: 0.48, density: 5.02, scaleHeightKm: 10, color: '#0ea5e9', textureType: 'ice_uranus', desc: 'Water-rich world likely covered in a global ocean or ice shell.' },
-                    { id: 't-g', name: 'TRAPPIST-1g', type: 'Exoplanet', radius: 1.45, distance: 42, semiMajorAxisAU: 0.04683, orbitalPeriod: 12.35244, eccentricity: 0.00208, inclination: 0.09, ascNode: 310, argPeriapsis: 95, meanAnomaly0: 330, rotationSpeed: 0.02, tilt: 0.1, massEarth: 1.321, flattening: 0.002, j2: 1.1, bondAlbedo: 0.48, geomAlbedo: 0.52, density: 5.06, scaleHeightKm: 12, color: '#6366f1', textureType: 'ice_neptune', desc: 'Largest planet in the TRAPPIST-1 system.' }
+                    { id: 'trappist-1', name: 'TRAPPIST-1', type: 'Star', radius: 5.5, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, rotationPeriodHours: 79.2, hoursInDay: 79, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, tilt: 0, massEarth: 29900, flattening: 0.0001, bondAlbedo: 0, geomAlbedo: 0, density: 75.0, color: '#ef4444', textureType: 'lava', desc: 'An ultra-cool M8V red dwarf star 40.66 light-years away hosting seven temperate terrestrial planets.' },
+                    { id: 't-b', name: 'TRAPPIST-1b', type: 'Exoplanet', radius: 1.4, distance: 12, semiMajorAxisAU: 0.01154, orbitalPeriod: 1.51087, rotationPeriodHours: 36.26, hoursInDay: 36, eccentricity: 0.00622, inclination: 0.35, ascNode: 12, argPeriapsis: 45, meanAnomaly0: 0, tilt: 0.1, massEarth: 1.374, flattening: 0.002, bondAlbedo: 0.05, geomAlbedo: 0.08, density: 5.42, color: '#f97316', textureType: 'lava', desc: 'Innermost rocky world experiencing intense tidal heating.' },
+                    { id: 't-c', name: 'TRAPPIST-1c', type: 'Exoplanet', radius: 1.38, distance: 16, semiMajorAxisAU: 0.01580, orbitalPeriod: 2.42193, rotationPeriodHours: 58.13, hoursInDay: 58, eccentricity: 0.00654, inclination: 0.22, ascNode: 34, argPeriapsis: 110, meanAnomaly0: 60, tilt: 0.2, massEarth: 1.308, flattening: 0.002, bondAlbedo: 0.55, geomAlbedo: 0.60, density: 5.44, color: '#eab308', textureType: 'cloudy', desc: 'Dense rocky planet with a thin oxygen-dominated atmosphere.' },
+                    { id: 't-d', name: 'TRAPPIST-1d', type: 'Exoplanet', radius: 1.1, distance: 21, semiMajorAxisAU: 0.02227, orbitalPeriod: 4.04921, rotationPeriodHours: 97.18, hoursInDay: 97, eccentricity: 0.00837, inclination: 0.11, ascNode: 85, argPeriapsis: 200, meanAnomaly0: 120, tilt: 0.3, massEarth: 0.388, flattening: 0.001, bondAlbedo: 0.32, geomAlbedo: 0.38, density: 4.35, color: '#38bdf8', textureType: 'earth', desc: 'Located on the inner edge of the habitable zone.' },
+                    { id: 't-e', name: 'TRAPPIST-1e', type: 'Exoplanet', radius: 1.25, distance: 27, semiMajorAxisAU: 0.02925, orbitalPeriod: 6.10101, rotationPeriodHours: 146.42, hoursInDay: 146, eccentricity: 0.00510, inclination: 0.08, ascNode: 140, argPeriapsis: 260, meanAnomaly0: 195, tilt: 0.1, massEarth: 0.692, flattening: 0.001, bondAlbedo: 0.30, geomAlbedo: 0.35, density: 4.90, color: '#22c55e', textureType: 'earth', desc: 'Prime candidate for liquid surface oceans and habitability.' },
+                    { id: 't-f', name: 'TRAPPIST-1f', type: 'Exoplanet', radius: 1.35, distance: 34, semiMajorAxisAU: 0.03849, orbitalPeriod: 9.20754, rotationPeriodHours: 220.98, hoursInDay: 221, eccentricity: 0.01007, inclination: 0.15, ascNode: 210, argPeriapsis: 15, meanAnomaly0: 270, tilt: 0.2, massEarth: 1.039, flattening: 0.002, bondAlbedo: 0.42, geomAlbedo: 0.48, density: 5.02, color: '#0ea5e9', textureType: 'ice_uranus', desc: 'Water-rich world likely covered in a global ocean or ice shell.' },
+                    { id: 't-g', name: 'TRAPPIST-1g', type: 'Exoplanet', radius: 1.45, distance: 42, semiMajorAxisAU: 0.04683, orbitalPeriod: 12.35244, rotationPeriodHours: 296.46, hoursInDay: 296, eccentricity: 0.00208, inclination: 0.09, ascNode: 310, argPeriapsis: 95, meanAnomaly0: 330, tilt: 0.1, massEarth: 1.321, flattening: 0.002, bondAlbedo: 0.48, geomAlbedo: 0.52, density: 5.06, color: '#6366f1', textureType: 'ice_neptune', desc: 'Largest planet in the TRAPPIST-1 system.' }
                 ]
             },
             binary: {
@@ -1019,10 +1030,10 @@
                 starMassSolar: 1.65,
                 asteroidBelt: { enabled: true, innerRadius: 58, outerRadius: 65, count: 800 },
                 bodies: [
-                    { id: 'star-a', name: 'Helios Prime', type: 'Star', radius: 6.5, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, rotationSpeed: 0.005, tilt: 5, massEarth: 450000, flattening: 0.001, j2: 0.002, bondAlbedo: 0, geomAlbedo: 0, density: 1.8, scaleHeightKm: 200, color: '#38bdf8', textureType: 'ice_uranus', desc: 'A luminous blue-white A-type main-sequence star.' },
-                    { id: 'star-b', name: 'Pyre Companion', type: 'Star', radius: 3.8, distance: 18, semiMajorAxisAU: 0.45, orbitalPeriod: 110, eccentricity: 0.18, inclination: 4.5, ascNode: 45, argPeriapsis: 120, meanAnomaly0: 0, rotationSpeed: 0.015, tilt: 0, massEarth: 180000, flattening: 0.0005, j2: 0.001, bondAlbedo: 0, geomAlbedo: 0, density: 2.1, scaleHeightKm: 120, color: '#f97316', textureType: 'sun', desc: 'A close-orbiting orange dwarf companion star on an inclined eccentric orbit.' },
-                    { id: 'circumbinary-1', name: 'Aurelia', type: 'Gas Giant', radius: 4.5, distance: 40, semiMajorAxisAU: 1.85, orbitalPeriod: 620, eccentricity: 0.06, inclination: 2.1, ascNode: 190, argPeriapsis: 40, meanAnomaly0: 110, rotationSpeed: 0.04, tilt: 22, massEarth: 280, flattening: 0.072, j2: 15.1, bondAlbedo: 0.45, geomAlbedo: 0.50, density: 1.15, scaleHeightKm: 32, color: '#a855f7', textureType: 'banded_jupiter', hasRings: true, desc: 'A ringed circumbinary gas giant illuminated by two suns.', moons: [{ name: 'Nyx', radius: 0.5, distance: 6.5, orbitalPeriod: 12, color: '#e2e8f0' }] },
-                    { id: 'circumbinary-2', name: 'Veridia', type: 'Terrestrial Planet', radius: 2.1, distance: 78, semiMajorAxisAU: 3.4, orbitalPeriod: 1450, eccentricity: 0.03, inclination: 1.4, ascNode: 260, argPeriapsis: 85, meanAnomaly0: 230, rotationSpeed: 0.02, tilt: 18, massEarth: 1.85, flattening: 0.004, j2: 1.35, bondAlbedo: 0.29, geomAlbedo: 0.34, density: 5.65, scaleHeightKm: 7.9, color: '#10b981', textureType: 'earth', desc: 'A lush super-Earth orbiting beyond the asteroid belt.', moons: [{ name: 'Selene', radius: 0.45, distance: 3.8, orbitalPeriod: 28, color: '#cbd5e1' }] }
+                    { id: 'star-a', name: 'Helios Prime', type: 'Star', radius: 6.5, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, rotationPeriodHours: 48.0, hoursInDay: 48, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, tilt: 5, massEarth: 450000, flattening: 0.001, bondAlbedo: 0, geomAlbedo: 0, density: 1.8, color: '#38bdf8', textureType: 'ice_uranus', desc: 'A luminous blue-white A-type main-sequence star.' },
+                    { id: 'star-b', name: 'Pyre Companion', type: 'Star', radius: 3.8, distance: 18, semiMajorAxisAU: 0.45, orbitalPeriod: 110, rotationPeriodHours: 120.0, hoursInDay: 120, eccentricity: 0.18, inclination: 4.5, ascNode: 45, argPeriapsis: 120, meanAnomaly0: 0, tilt: 0, massEarth: 180000, flattening: 0.0005, bondAlbedo: 0, geomAlbedo: 0, density: 2.1, color: '#f97316', textureType: 'sun', desc: 'A close-orbiting orange dwarf companion star on an inclined eccentric orbit.' },
+                    { id: 'circumbinary-1', name: 'Aurelia', type: 'Gas Giant', radius: 4.5, distance: 40, semiMajorAxisAU: 1.85, orbitalPeriod: 620, rotationPeriodHours: 11.4, hoursInDay: 11, eccentricity: 0.06, inclination: 2.1, ascNode: 190, argPeriapsis: 40, meanAnomaly0: 110, tilt: 22, massEarth: 280, flattening: 0.072, bondAlbedo: 0.45, geomAlbedo: 0.50, density: 1.15, color: '#a855f7', textureType: 'banded_jupiter', hasRings: true, desc: 'A ringed circumbinary gas giant illuminated by two suns.', moons: [{ name: 'Nyx', radius: 0.5, distance: 6.5, orbitalPeriod: 12, color: '#e2e8f0' }] },
+                    { id: 'circumbinary-2', name: 'Veridia', type: 'Terrestrial Planet', radius: 2.1, distance: 78, semiMajorAxisAU: 3.4, orbitalPeriod: 1450, rotationPeriodHours: 27.5, hoursInDay: 28, eccentricity: 0.03, inclination: 1.4, ascNode: 260, argPeriapsis: 85, meanAnomaly0: 230, tilt: 18, massEarth: 1.85, flattening: 0.004, bondAlbedo: 0.29, geomAlbedo: 0.34, density: 5.65, color: '#10b981', textureType: 'earth', desc: 'A lush super-Earth orbiting beyond the asteroid belt.', moons: [{ name: 'Selene', radius: 0.45, distance: 3.8, orbitalPeriod: 28, color: '#cbd5e1' }] }
                 ]
             },
             empty: {
@@ -1031,7 +1042,7 @@
                 starMassSolar: 1.0,
                 asteroidBelt: { enabled: false, innerRadius: 42, outerRadius: 48, count: 600 },
                 bodies: [
-                    { id: 'core-star', name: 'Central Star', type: 'Star', radius: 7.0, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, rotationSpeed: 0.004, tilt: 0, massEarth: 332946, flattening: 0.0001, j2: 0.0002, bondAlbedo: 0, geomAlbedo: 0, density: 1.41, scaleHeightKm: 150, color: '#fbbf24', textureType: 'sun', desc: 'The central star of your custom universe.' }
+                    { id: 'core-star', name: 'Central Star', type: 'Star', radius: 7.0, distance: 0, semiMajorAxisAU: 0, orbitalPeriod: 0, rotationPeriodHours: 609.12, hoursInDay: 24, eccentricity: 0, inclination: 0, ascNode: 0, argPeriapsis: 0, meanAnomaly0: 0, tilt: 0, massEarth: 332946, flattening: 0.0001, bondAlbedo: 0, geomAlbedo: 0, density: 1.41, color: '#fbbf24', textureType: 'sun', desc: 'The central star of your custom universe.' }
                 ]
             }
         };
@@ -1085,6 +1096,7 @@
         const TWO_PI = Math.PI * 2.0;
         const AU_IN_KM = 149597870.7;
         const GM_SUN_AU3_DAY2 = 0.0002959122082855911; // Gaussian gravitational constant k^2
+        const SCENE_UNITS_PER_AU = 28.0;
 
         /**
          * Solves Kepler's Equation: M = E - e * sin(E)
@@ -1092,14 +1104,12 @@
          * across all elliptic eccentricities [0, 0.999].
          */
         function solveKeplerEquation(M_rad, e) {
-            // Normalize M to [-PI, PI]
             let M = M_rad % TWO_PI;
             if (M > Math.PI) M -= TWO_PI;
             if (M < -Math.PI) M += TWO_PI;
 
             if (e < 1e-12) return M;
 
-            // High-order initial guess
             let E = (e < 0.8) ? M + e * Math.sin(M) + 0.5 * e * e * Math.sin(2.0 * M) : Math.PI * Math.sign(M || 1);
 
             for (let iter = 0; iter < 30; iter++) {
@@ -1112,7 +1122,6 @@
                 const f2 = e * sinE;
                 const f3 = e * cosE;
 
-                // Halley / Danby cubic-quartic step
                 const d1 = -f / f1;
                 const d2 = -f / (f1 + 0.5 * d1 * f2);
                 const d3 = -f / (f1 + 0.5 * d2 * f2 + (1.0 / 6.0) * d2 * d2 * f3);
@@ -1140,7 +1149,6 @@
                 };
             }
 
-            // Standard mode uses circular coplanar approximation; Advanced mode uses full 6-element 3D Keplerian mechanics
             const e = useFullKepler ? Math.max(0, Math.min(0.985, data.eccentricity || 0)) : 0;
             const inc = useFullKepler ? (data.inclination || 0) * DEG2RAD : 0;
             const Omega = useFullKepler ? (data.ascNode || 0) * DEG2RAD : 0;
@@ -1161,14 +1169,14 @@
 
             // Heliocentric distance in scene units & physical AU
             const rScene = a * (1.0 - e * Math.cos(E));
-            const aAU = (data.semiMajorAxisAU && data.semiMajorAxisAU > 0) ? data.semiMajorAxisAU : (a / 28.0);
+            const aAU = (data.semiMajorAxisAU && data.semiMajorAxisAU > 0) ? data.semiMajorAxisAU : (a / SCENE_UNITS_PER_AU);
             const rAU = aAU * (1.0 - e * Math.cos(E));
 
-            // Orbital plane coordinates (x' along periapsis, y' perpendicular in orbital plane)
+            // Orbital plane coordinates
             const xOrb = rScene * Math.cos(nu);
             const yOrb = rScene * Math.sin(nu);
 
-            // 3D Euler rotation (Omega, inc, omega) -> Three.js Y-up ecliptic frame (X = vernal equinox, Z = -Y_ecliptic, Y = +Z_ecliptic)
+            // 3D Euler rotation (Omega, inc, omega) -> Three.js Y-up ecliptic frame
             const cosO = Math.cos(Omega), sinO = Math.sin(Omega);
             const cosW = Math.cos(omega), sinW = Math.sin(omega);
             const cosI = Math.cos(inc), sinI = Math.sin(inc);
@@ -1186,7 +1194,6 @@
             const scaleAU = rScene > 0 ? (rAU / rScene) : 0;
 
             return {
-                // Map Ecliptic (xEcl, yEcl, zEcl) to Three.js (xEcl, zEcl, yEcl)
                 pos: new THREE.Vector3(xEcl, zEcl, yEcl),
                 rScene,
                 rAU,
@@ -1479,7 +1486,17 @@
             const labelsContainer = document.getElementById('labels-container');
 
             currentSystem.bodies.forEach((data, index) => {
-                // Fallback angle for bodies created without meanAnomaly0
+                // Ensure scene distance aligns with semiMajorAxisAU if imported without distance
+                if ((data.distance === undefined || data.distance === null) && data.semiMajorAxisAU !== undefined) {
+                    data.distance = data.semiMajorAxisAU * SCENE_UNITS_PER_AU;
+                }
+                if (data.rotationPeriodHours === undefined) {
+                    data.rotationPeriodHours = 24;
+                }
+                if (data.hoursInDay === undefined) {
+                    data.hoursInDay = Math.max(1, Math.round(Math.abs(data.rotationPeriodHours)));
+                }
+
                 if (data._fallbackAngleDeg === undefined) {
                     data._fallbackAngleDeg = ((index * 1.35) % TWO_PI) * RAD2DEG;
                 }
@@ -1599,7 +1616,7 @@
                     data: data
                 };
 
-                // Orbit Path Line (Circular in Standard Mode; Exact 3D Tilted Eccentric Ellipse in Advanced Mode)
+                // Orbit Path Line
                 if (data.distance > 0) {
                     const orbitPoints = [];
                     const segments = isAdvancedMode ? 256 : 128;
@@ -1642,7 +1659,7 @@
                     scene.add(orbitLine);
                     orbitLines.push(orbitLine);
 
-                    // Advanced Mode: Line of Apsides (Periapsis to Apoapsis vector)
+                    // Advanced Mode: Line of Apsides
                     if (isAdvancedMode && periapsisPos && apoapsisPos) {
                         const apsidesGeo = new THREE.BufferGeometry().setFromPoints([periapsisPos, apoapsisPos]);
                         const apsidesMat = new THREE.LineDashedMaterial({
@@ -1733,6 +1750,35 @@
             });
         }
 
+        // Format local planetary time based on Revolution Period, Rotation Period (hours), and Hours in Day (whole number)
+        function updatePlanetaryTimeReadout(data) {
+            const revDays = Number(data.orbitalPeriod) || 0;
+            const rotHours = Number(data.rotationPeriodHours) || 0;
+            const hoursPerDay = Math.max(1, Math.round(Number(data.hoursInDay) || 24));
+
+            if (Math.abs(rotHours) <= 0) {
+                document.getElementById('info-local-clock').textContent = 'Tidally / Static';
+                return;
+            }
+
+            // Total elapsed Earth hours since simulation epoch
+            const elapsedEarthHours = simTimeDays * 24.0;
+            // Convert Earth hours into local planetary hours scaled by (hoursInDay / |rotationPeriodHours|)
+            const localHourDurationInEarthHours = Math.abs(rotHours) / hoursPerDay;
+            const totalLocalHours = elapsedEarthHours / localHourDurationInEarthHours;
+
+            const wholeLocalDays = Math.floor(totalLocalHours / hoursPerDay);
+            const hourOfDay = ((totalLocalHours % hoursPerDay) + hoursPerDay) % hoursPerDay;
+            const hh = Math.floor(hourOfDay);
+            const mm = Math.floor((hourOfDay - hh) * 60);
+
+            const dayNumber = wholeLocalDays + 1;
+            const hhStr = String(hh).padStart(2, '0');
+            const mmStr = String(mm).padStart(2, '0');
+
+            document.getElementById('info-local-clock').textContent = `Day ${dayNumber.toLocaleString()} • ${hhStr}:${mmStr}`;
+        }
+
         function focusOnPlanet(id, adjustZoom = true) {
             focusedPlanetId = id;
             const planetObj = planetMeshes[id];
@@ -1756,22 +1802,41 @@
             document.getElementById('info-type').textContent = data.type;
             document.getElementById('info-desc').textContent = data.desc || 'Custom celestial body.';
 
+            const aAU = data.semiMajorAxisAU !== undefined ? data.semiMajorAxisAU : (data.distance / SCENE_UNITS_PER_AU);
+            const revDays = Number(data.orbitalPeriod) || 0;
+            const rotHours = Number(data.rotationPeriodHours) || 0;
+            const hoursPerDay = Math.max(1, Math.round(Number(data.hoursInDay) || 24));
+
             if (isAdvancedMode) {
-                const aAU = data.semiMajorAxisAU || (data.distance / 28.0);
-                document.getElementById('info-dist').textContent = data.distance === 0 ? '0.000000 AU' : `${aAU.toFixed(6)} AU`;
-                document.getElementById('info-period').textContent = data.orbitalPeriod === 0 ? 'Barycentric' : `${Number(data.orbitalPeriod).toFixed(5)} d`;
+                document.getElementById('info-dist').textContent = aAU === 0 ? '0.000000 AU' : `${Number(aAU).toFixed(6)} AU`;
+                document.getElementById('info-period').textContent = revDays === 0 ? 'Barycentric' : `${revDays.toFixed(5)} d`;
                 document.getElementById('info-radius').textContent = `${Number(data.radius).toFixed(4)} units`;
             } else {
-                document.getElementById('info-dist').textContent = data.distance === 0 ? 'Center (0)' : `${data.distance} units`;
-                document.getElementById('info-period').textContent = data.orbitalPeriod === 0 ? 'Stationary' : `${data.orbitalPeriod} days`;
+                document.getElementById('info-dist').textContent = aAU === 0 ? 'Center (0 AU)' : `${Number(aAU).toFixed(4)} AU`;
+                document.getElementById('info-period').textContent = revDays === 0 ? 'Stationary' : `${revDays} d`;
                 document.getElementById('info-radius').textContent = `${data.radius} units`;
             }
 
             const moonCount = data.moons ? data.moons.length : 0;
             const ringLabel = (data.hasRings || data.hasFaintRing) ? ' • Rings' : '';
-            document.getElementById('info-extras').textContent = `${moonCount} Moon${moonCount === 1 ? '' : 's'}${ringLabel}`;
+            document.getElementById('info-extras').textContent = `${moonCount} Satellite${moonCount === 1 ? '' : 's'}${ringLabel}`;
 
-            // Populate Obscure & Geophysical Constants in Advanced Mode
+            // Populate Planetary Time Fields
+            document.getElementById('info-rev-period').textContent = revDays === 0 ? '0 d' : `${Number(revDays.toFixed(4))} d`;
+            const rotSuffix = rotHours < 0 ? ' h (R)' : ' h';
+            document.getElementById('info-rot-period').textContent = `${Number(rotHours.toFixed(4))}${rotSuffix}`;
+            document.getElementById('info-hours-day').textContent = `${hoursPerDay} hr${hoursPerDay === 1 ? '' : 's'}`;
+
+            if (revDays > 0 && Math.abs(rotHours) > 0) {
+                const localDaysPerYear = (revDays * 24.0) / Math.abs(rotHours);
+                document.getElementById('info-local-year').textContent = `${localDaysPerYear.toFixed(2)} local days / rev`;
+            } else {
+                document.getElementById('info-local-year').textContent = 'N/A (Central Body)';
+            }
+
+            updatePlanetaryTimeReadout(data);
+
+            // Populate Wikipedia Infobox Constants in Advanced Mode
             populateAdvancedTelemetryStatic(data);
 
             const panel = document.getElementById('info-panel');
@@ -1783,14 +1848,15 @@
             const inc = data.inclination || 0;
             const om = data.ascNode || 0;
             const w = data.argPeriapsis || 0;
-            const aAU = data.semiMajorAxisAU || (data.distance / 28.0);
-            const semiLatusRectum = aAU * (1 - e * e);
+            const m0 = data.meanAnomaly0 || 0;
+            const aAU = data.semiMajorAxisAU || (data.distance / SCENE_UNITS_PER_AU);
 
             const massEarth = data.massEarth !== undefined ? data.massEarth : Math.pow(data.radius / 1.85, 3);
             const flattening = data.flattening !== undefined ? data.flattening : 0.00335;
-            const j2 = data.j2 !== undefined ? data.j2 : 1.0826;
             const bondAlbedo = data.bondAlbedo !== undefined ? data.bondAlbedo : 0.30;
             const geomAlbedo = data.geomAlbedo !== undefined ? data.geomAlbedo : 0.36;
+            const density = data.density !== undefined ? data.density : 5.514;
+            const tilt = data.tilt !== undefined ? data.tilt : 0;
 
             // Equilibrium Temperature T_eq = T_sun * sqrt(R_sun / (2 * a)) * (1 - A_B)^(1/4)
             const lum = currentSystem.starLuminositySolar || 1.0;
@@ -1800,35 +1866,21 @@
             const starMassEarth = (currentSystem.starMassSolar || 1.0) * 332946.0487;
             const hillAU = aAU > 0 ? aAU * (1 - e) * Math.cbrt(massEarth / (3 * starMassEarth)) : 0;
 
-            // Fluid Roche Limit d_R = 2.44 * R_primary * cbrt(rho_primary / rho_satellite) (assuming icy moon rho = 1.0 g/cm^3)
-            const density = data.density || 5.514;
-            const radiusKm = (data.radius / 1.85) * 6378.137;
-            const rocheKm = 2.44 * radiusKm * Math.cbrt(density / 1.0);
-
-            // Nodal Precession rate dOmega/dt = -1.5 * n * J2 * (R / p)^2 * cos(i) (deg/year)
-            const nDegPerYear = data.orbitalPeriod > 0 ? (360.0 / data.orbitalPeriod) * 365.25 : 0;
-            const rPlanetAU = radiusKm / AU_IN_KM;
-            const pAU = Math.max(1e-6, semiLatusRectum);
-            const nodalPrecession = aAU > 0
-                ? -1.5 * nDegPerYear * (j2 * 1e-3) * Math.pow(rPlanetAU / pAU, 2) * Math.cos(inc * DEG2RAD)
-                : 0;
-
             document.getElementById('adv-el-e').textContent = e.toFixed(8);
             document.getElementById('adv-el-i').textContent = `${inc.toFixed(5)}°`;
             document.getElementById('adv-el-om').textContent = `${om.toFixed(4)}°`;
             document.getElementById('adv-el-w').textContent = `${w.toFixed(4)}°`;
-            document.getElementById('adv-el-p').textContent = `${semiLatusRectum.toFixed(6)} AU`;
+            document.getElementById('adv-el-m0').textContent = `${m0.toFixed(4)}°`;
 
             document.getElementById('adv-phys-mass').textContent = massEarth >= 1000
                 ? `${massEarth.toExponential(4)} M⊕`
                 : `${massEarth.toFixed(5)} M⊕`;
+            document.getElementById('adv-phys-density').textContent = `${Number(density).toFixed(3)} g/cm³`;
             document.getElementById('adv-phys-flat').textContent = flattening.toFixed(7);
-            document.getElementById('adv-phys-j2').textContent = `${j2.toFixed(5)}e-3`;
+            document.getElementById('adv-phys-tilt').textContent = `${Number(tilt).toFixed(4)}°`;
             document.getElementById('adv-phys-albedo').textContent = `${bondAlbedo.toFixed(3)} / ${geomAlbedo.toFixed(3)}`;
             document.getElementById('adv-phys-temp').textContent = `${tEq.toFixed(2)} K`;
             document.getElementById('adv-phys-hill').textContent = `${hillAU.toFixed(6)} AU`;
-            document.getElementById('adv-phys-roche').textContent = `${Math.round(rocheKm).toLocaleString()} km`;
-            document.getElementById('adv-phys-prec').textContent = `${nodalPrecession.toExponential(3)} °/yr`;
         }
 
         function resetCameraView() {
@@ -1896,8 +1948,10 @@
                 document.getElementById('input-name').value = bodyToEdit.name;
                 document.getElementById('input-type').value = bodyToEdit.type || 'Terrestrial Planet';
                 document.getElementById('input-radius').value = bodyToEdit.radius;
-                document.getElementById('input-distance').value = bodyToEdit.distance;
+                document.getElementById('input-au').value = bodyToEdit.semiMajorAxisAU ?? (bodyToEdit.distance / SCENE_UNITS_PER_AU);
                 document.getElementById('input-period').value = bodyToEdit.orbitalPeriod;
+                document.getElementById('input-rotation-hours').value = bodyToEdit.rotationPeriodHours ?? 24;
+                document.getElementById('input-hours-in-day').value = bodyToEdit.hoursInDay ?? Math.max(1, Math.round(Math.abs(bodyToEdit.rotationPeriodHours ?? 24)));
                 document.getElementById('input-texture').value = bodyToEdit.textureType || 'earth';
                 document.getElementById('input-color').value = bodyToEdit.color || '#38bdf8';
                 document.getElementById('color-hex-label').textContent = bodyToEdit.color || '#38bdf8';
@@ -1906,33 +1960,31 @@
                 document.getElementById('input-moon-count').value = bodyToEdit.moons ? bodyToEdit.moons.length : 0;
                 document.getElementById('input-desc').value = bodyToEdit.desc || '';
 
-                // Advanced fields
+                // Wikipedia Infobox Orbital & Physical fields
                 document.getElementById('input-eccentricity').value = bodyToEdit.eccentricity ?? 0.0167;
                 document.getElementById('input-inclination').value = bodyToEdit.inclination ?? 0.0;
                 document.getElementById('input-asc-node').value = bodyToEdit.ascNode ?? 0.0;
                 document.getElementById('input-arg-periapsis').value = bodyToEdit.argPeriapsis ?? 0.0;
                 document.getElementById('input-mean-anomaly').value = bodyToEdit.meanAnomaly0 ?? 0.0;
-                document.getElementById('input-au').value = bodyToEdit.semiMajorAxisAU ?? (bodyToEdit.distance / 28.0);
-                document.getElementById('input-spin').value = bodyToEdit.rotationSpeed ?? 0.02;
                 document.getElementById('input-mass').value = bodyToEdit.massEarth ?? 1.0;
                 document.getElementById('input-flattening').value = bodyToEdit.flattening ?? 0.00335;
-                document.getElementById('input-j2').value = bodyToEdit.j2 ?? 1.08263;
                 document.getElementById('input-albedo').value = bodyToEdit.bondAlbedo ?? 0.306;
                 document.getElementById('input-geom-albedo').value = bodyToEdit.geomAlbedo ?? 0.367;
                 document.getElementById('input-density').value = bodyToEdit.density ?? 5.514;
-                document.getElementById('input-scale-height').value = bodyToEdit.scaleHeightKm ?? 8.5;
             } else {
                 title.textContent = 'Add Celestial Body';
                 editIdInput.value = '';
-                const maxDist = currentSystem.bodies.reduce((max, b) => Math.max(max, b.distance || 0), 10);
-                const suggestedDist = Math.round(maxDist + 16);
-                const suggestedPeriod = Number((Math.pow(suggestedDist / 28, 1.5) * 365.25636).toFixed(4));
+                const maxAU = currentSystem.bodies.reduce((max, b) => Math.max(max, b.semiMajorAxisAU ?? (b.distance / SCENE_UNITS_PER_AU) ?? 0), 0.4);
+                const suggestedAU = Number((maxAU + 0.6).toFixed(4));
+                const suggestedPeriod = Number((Math.pow(suggestedAU, 1.5) * 365.25636).toFixed(4));
 
                 document.getElementById('input-name').value = `Planet ${currentSystem.bodies.length + 1}`;
                 document.getElementById('input-type').value = 'Terrestrial Planet';
                 document.getElementById('input-radius').value = 2.0;
-                document.getElementById('input-distance').value = suggestedDist;
+                document.getElementById('input-au').value = suggestedAU;
                 document.getElementById('input-period').value = suggestedPeriod;
+                document.getElementById('input-rotation-hours').value = 24.0;
+                document.getElementById('input-hours-in-day').value = 24;
                 document.getElementById('input-texture').value = 'earth';
                 document.getElementById('input-color').value = '#38bdf8';
                 document.getElementById('color-hex-label').textContent = '#38bdf8';
@@ -1941,21 +1993,17 @@
                 document.getElementById('input-moon-count').value = 1;
                 document.getElementById('input-desc').value = '';
 
-                // Default advanced values
+                // Default Wikipedia Infobox values
                 document.getElementById('input-eccentricity').value = 0.045;
                 document.getElementById('input-inclination').value = 2.15;
                 document.getElementById('input-asc-node').value = 45.0;
                 document.getElementById('input-arg-periapsis').value = 120.0;
                 document.getElementById('input-mean-anomaly').value = 0.0;
-                document.getElementById('input-au').value = Number((suggestedDist / 28.0).toFixed(6));
-                document.getElementById('input-spin').value = 0.02;
                 document.getElementById('input-mass').value = 1.25;
                 document.getElementById('input-flattening').value = 0.004;
-                document.getElementById('input-j2').value = 1.15;
                 document.getElementById('input-albedo').value = 0.31;
                 document.getElementById('input-geom-albedo').value = 0.37;
                 document.getElementById('input-density').value = 5.45;
-                document.getElementById('input-scale-height').value = 8.5;
             }
 
             modal.classList.remove('hidden');
@@ -1988,35 +2036,40 @@
                     showToast('Invalid JSON: "bodies" array is required.', true);
                     return;
                 }
-                parsed.bodies = parsed.bodies.map((b, idx) => ({
-                    id: b.id || `body-${Date.now()}-${idx}`,
-                    name: String(b.name || `Body ${idx + 1}`),
-                    type: String(b.type || 'Terrestrial Planet'),
-                    radius: Math.max(0.1, Number(b.radius) || 1.5),
-                    distance: Math.max(0, Number(b.distance) || 0),
-                    semiMajorAxisAU: b.semiMajorAxisAU !== undefined ? Number(b.semiMajorAxisAU) : (Number(b.distance) || 0) / 28.0,
-                    orbitalPeriod: Math.max(0, Number(b.orbitalPeriod) || 0),
-                    eccentricity: Number(b.eccentricity) || 0,
-                    inclination: Number(b.inclination) || 0,
-                    ascNode: Number(b.ascNode) || 0,
-                    argPeriapsis: Number(b.argPeriapsis) || 0,
-                    meanAnomaly0: Number(b.meanAnomaly0) || 0,
-                    rotationSpeed: b.rotationSpeed !== undefined ? Number(b.rotationSpeed) : 0.02,
-                    tilt: Number(b.tilt) || 0,
-                    massEarth: b.massEarth !== undefined ? Number(b.massEarth) : 1.0,
-                    flattening: Number(b.flattening) || 0.00335,
-                    j2: b.j2 !== undefined ? Number(b.j2) : 1.08263,
-                    bondAlbedo: b.bondAlbedo !== undefined ? Number(b.bondAlbedo) : 0.306,
-                    geomAlbedo: b.geomAlbedo !== undefined ? Number(b.geomAlbedo) : 0.367,
-                    density: b.density !== undefined ? Number(b.density) : 5.514,
-                    scaleHeightKm: b.scaleHeightKm !== undefined ? Number(b.scaleHeightKm) : 8.5,
-                    color: b.color || '#38bdf8',
-                    textureType: b.textureType || 'earth',
-                    hasRings: Boolean(b.hasRings),
-                    hasFaintRing: Boolean(b.hasFaintRing),
-                    moons: Array.isArray(b.moons) ? b.moons : [],
-                    desc: b.desc || ''
-                }));
+                parsed.bodies = parsed.bodies.map((b, idx) => {
+                    const aAU = b.semiMajorAxisAU !== undefined ? Number(b.semiMajorAxisAU) : (Number(b.distance) || 0) / SCENE_UNITS_PER_AU;
+                    const dist = b.distance !== undefined ? Number(b.distance) : aAU * SCENE_UNITS_PER_AU;
+                    const rotHours = b.rotationPeriodHours !== undefined ? Number(b.rotationPeriodHours) : 24;
+                    const hoursDay = b.hoursInDay !== undefined ? Math.max(1, Math.round(Number(b.hoursInDay))) : Math.max(1, Math.round(Math.abs(rotHours) || 24));
+                    return {
+                        id: b.id || `body-${Date.now()}-${idx}`,
+                        name: String(b.name || `Body ${idx + 1}`),
+                        type: String(b.type || 'Terrestrial Planet'),
+                        radius: Math.max(0.0001, Number(b.radius) || 1.5),
+                        distance: Math.max(0, dist),
+                        semiMajorAxisAU: Math.max(0, aAU),
+                        orbitalPeriod: Math.max(0, Number(b.orbitalPeriod) || 0),
+                        rotationPeriodHours: rotHours,
+                        hoursInDay: hoursDay,
+                        eccentricity: Number(b.eccentricity) || 0,
+                        inclination: Number(b.inclination) || 0,
+                        ascNode: Number(b.ascNode) || 0,
+                        argPeriapsis: Number(b.argPeriapsis) || 0,
+                        meanAnomaly0: Number(b.meanAnomaly0) || 0,
+                        tilt: Number(b.tilt) || 0,
+                        massEarth: b.massEarth !== undefined ? Number(b.massEarth) : 1.0,
+                        flattening: Number(b.flattening) || 0.00335,
+                        bondAlbedo: b.bondAlbedo !== undefined ? Number(b.bondAlbedo) : 0.306,
+                        geomAlbedo: b.geomAlbedo !== undefined ? Number(b.geomAlbedo) : 0.367,
+                        density: b.density !== undefined ? Number(b.density) : 5.514,
+                        color: b.color || '#38bdf8',
+                        textureType: b.textureType || 'earth',
+                        hasRings: Boolean(b.hasRings),
+                        hasFaintRing: Boolean(b.hasFaintRing),
+                        moons: Array.isArray(b.moons) ? b.moons : [],
+                        desc: b.desc || ''
+                    };
+                });
 
                 currentSystem = {
                     systemName: parsed.systemName || 'IMPORTED SYSTEM',
@@ -2071,7 +2124,7 @@
                 isDragging = false;
             });
 
-            // Mouse Wheel Zoom (Closer zoom allowed in Advanced Mode)
+            // Mouse Wheel Zoom
             canvas.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 const minZoom = isAdvancedMode ? 1.5 : 4;
@@ -2127,7 +2180,7 @@
                 setAdvancedMode(!isAdvancedMode);
             });
 
-            // Toggle Vectors (Line of Apsides & Spin Axes)
+            // Toggle Vectors
             document.getElementById('toggle-vectors').addEventListener('click', (e) => {
                 showVectors = !showVectors;
                 vectorHelpers.forEach(v => v.visible = showVectors && showOrbits);
@@ -2186,10 +2239,15 @@
                 document.getElementById('color-hex-label').textContent = e.target.value;
             });
 
-            // Auto-sync AU when Scene Distance changes in Builder
-            document.getElementById('input-distance').addEventListener('input', (e) => {
-                const dist = parseFloat(e.target.value) || 0;
-                document.getElementById('input-au').value = Number((dist / 28.0).toFixed(6));
+            // Auto-suggest whole Hours in Day when Rotation Period changes (only if creating new body)
+            document.getElementById('input-rotation-hours').addEventListener('input', (e) => {
+                const editId = document.getElementById('edit-body-id').value;
+                if (!editId) {
+                    const rotVal = Math.abs(parseFloat(e.target.value));
+                    if (!isNaN(rotVal) && rotVal > 0) {
+                        document.getElementById('input-hours-in-day').value = Math.max(1, Math.round(rotVal));
+                    }
+                }
             });
 
             // Edit / Delete Selected Body
@@ -2224,30 +2282,39 @@
                     ? existingBody.moons
                     : generateMoonsArray(moonCount, radius);
 
-                const distVal = parseFloat(document.getElementById('input-distance').value) || 0;
+                const aAU = Math.max(0, parseFloat(document.getElementById('input-au').value) || 0);
+                // Keep proportional 3D scene distance for existing Sol planets if AU wasn't altered, else scale by SCENE_UNITS_PER_AU
+                let sceneDist = aAU * SCENE_UNITS_PER_AU;
+                if (existingBody && Math.abs((existingBody.semiMajorAxisAU ?? 0) - aAU) < 1e-9 && existingBody.distance !== undefined) {
+                    sceneDist = existingBody.distance;
+                }
+
+                const rotHours = parseFloat(document.getElementById('input-rotation-hours').value);
+                const validRotHours = !isNaN(rotHours) ? rotHours : 24;
+                const rawHoursInDay = parseFloat(document.getElementById('input-hours-in-day').value);
+                const wholeHoursInDay = Math.max(1, Math.round(!isNaN(rawHoursInDay) ? rawHoursInDay : Math.abs(validRotHours) || 24));
 
                 const bodyData = {
                     id: editId || `body-${Date.now()}`,
                     name: document.getElementById('input-name').value.trim() || 'Unnamed World',
                     type: document.getElementById('input-type').value,
                     radius: radius,
-                    distance: distVal,
-                    semiMajorAxisAU: parseFloat(document.getElementById('input-au').value) || (distVal / 28.0),
+                    distance: sceneDist,
+                    semiMajorAxisAU: aAU,
                     orbitalPeriod: parseFloat(document.getElementById('input-period').value) || 0,
+                    rotationPeriodHours: validRotHours,
+                    hoursInDay: wholeHoursInDay,
                     eccentricity: parseFloat(document.getElementById('input-eccentricity').value) || 0,
                     inclination: parseFloat(document.getElementById('input-inclination').value) || 0,
                     ascNode: parseFloat(document.getElementById('input-asc-node').value) || 0,
                     argPeriapsis: parseFloat(document.getElementById('input-arg-periapsis').value) || 0,
                     meanAnomaly0: parseFloat(document.getElementById('input-mean-anomaly').value) || 0,
-                    rotationSpeed: parseFloat(document.getElementById('input-spin').value) ?? (existingBody ? existingBody.rotationSpeed : 0.02),
                     tilt: parseFloat(document.getElementById('input-tilt').value) || 0,
                     massEarth: parseFloat(document.getElementById('input-mass').value) || 1.0,
                     flattening: parseFloat(document.getElementById('input-flattening').value) || 0,
-                    j2: parseFloat(document.getElementById('input-j2').value) || 0,
                     bondAlbedo: parseFloat(document.getElementById('input-albedo').value) || 0.3,
                     geomAlbedo: parseFloat(document.getElementById('input-geom-albedo').value) || 0.36,
                     density: parseFloat(document.getElementById('input-density').value) || 5.5,
-                    scaleHeightKm: parseFloat(document.getElementById('input-scale-height').value) || 8.5,
                     color: document.getElementById('input-color').value,
                     textureType: document.getElementById('input-texture').value,
                     hasRings: document.getElementById('input-rings').checked,
@@ -2390,7 +2457,7 @@
                 updateSpeedLabel();
             });
 
-            // True 1:1 Real-Time Speed (1 second per second = 1/86400 days/s)
+            // True 1:1 Real-Time Speed
             document.getElementById('btn-realtime-1to1').addEventListener('click', () => {
                 timeDirection = 1;
                 document.getElementById('btn-reverse').classList.remove('text-sky-400');
@@ -2401,7 +2468,7 @@
                 showToast('Set to true 1:1 real-time (1 sec/sec)');
             });
 
-            // Advanced Epoch Step Buttons (-1d, -1h, +1h, +1d, +1yr)
+            // Advanced Epoch Step Buttons
             document.querySelectorAll('.step-epoch-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const delta = parseFloat(btn.getAttribute('data-step')) || 0;
@@ -2421,14 +2488,14 @@
                 }
             });
 
-            // Jump to J2000.0 Epoch (Jan 1, 2000 12:00 TT -> JD 2451545.0)
+            // Jump to J2000.0 Epoch
             document.getElementById('btn-j2000-reset').addEventListener('click', () => {
                 simTimeDays = J2000_JD - START_JD;
                 updateDateAndJulianReadout();
                 showToast('Synchronized Epoch to J2000.0 (JD 2451545.000000)');
             });
 
-            // Speed Slider (Logarithmic mapping)
+            // Speed Slider
             document.getElementById('speed-slider').addEventListener('input', (e) => {
                 const val = parseFloat(e.target.value);
                 if (val === 0) {
@@ -2511,12 +2578,26 @@
                 updateDateAndJulianReadout();
             }
 
-            // Update Planets & Moons using High-Precision Keplerian Solver
+            // Update Planets & Moons using High-Precision Keplerian Solver & Planetary Rotation Period
             Object.values(planetMeshes).forEach(obj => {
                 const { group, mesh, moons, data } = obj;
 
-                // Axial Rotation
-                mesh.rotation.y += (data.rotationSpeed || 0.01) * (isPlaying ? timeDirection : 0.2);
+                // Axial Rotation derived from Rotation Period (Earth hours)
+                const rotHours = Number(data.rotationPeriodHours);
+                if (rotHours && Math.abs(rotHours) > 0) {
+                    const rotPeriodDays = rotHours / 24.0;
+                    // Smooth visual cap at very high speeds so fast spinners remain visually readable while staying accurate at moderate speeds
+                    const angularVelRadPerDay = TWO_PI / rotPeriodDays;
+                    const deltaRot = isPlaying
+                        ? Math.max(-0.35, Math.min(0.35, angularVelRadPerDay * dt * daysPerSecond * timeDirection))
+                        : 0.002 * timeDirection;
+                    mesh.rotation.y += deltaRot;
+                }
+
+                // Update Planetary Time Live Clock if focused
+                if (focusedPlanetId === data.id) {
+                    updatePlanetaryTimeReadout(data);
+                }
 
                 // Orbital Position
                 if (data.distance > 0 && data.orbitalPeriod > 0) {
