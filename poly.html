@@ -211,8 +211,9 @@
 
                 // Scheduler state
                 this.lookahead = 25.0; // How frequently to call scheduling function (in milliseconds)
-                this.scheduleAheadTime = 0.12; // How far ahead to schedule audio (in seconds)
-                this.timerID = null;
+                this.scheduleAheadTime = 0.25; // Increased buffer for rock-solid background tab playback
+                this.timerWorker = null;
+                this.keepAliveOsc = null;
                 this.cycleStartTime = 0;
 
                 // Tracks the next beat index (0, 1, 2, ...) to schedule for each rhythm
@@ -220,7 +221,8 @@
             }
 
             /**
-             * Initializes or resumes the Web Audio Context.
+             * Initializes or resumes the Web Audio Context and starts a silent keep-alive
+             * node + Web Worker timer so background tabs are never throttled or suspended.
              */
             initAudio() {
                 if (!this.audioCtx) {
@@ -229,7 +231,39 @@
                     this.masterGain = this.audioCtx.createGain();
                     this.masterGain.gain.value = this.volume;
                     this.masterGain.connect(this.audioCtx.destination);
+
+                    // 1. Silent Keep-Alive Oscillator:
+                    // Keeps the browser's audio thread active and prevents tab suspension
+                    // without locking exclusive audio hardware or blocking other tabs.
+                    const silentGain = this.audioCtx.createGain();
+                    silentGain.gain.value = 0.00001; // Effectively silent (-100 dB)
+                    silentGain.connect(this.audioCtx.destination);
+
+                    this.keepAliveOsc = this.audioCtx.createOscillator();
+                    this.keepAliveOsc.type = 'sine';
+                    this.keepAliveOsc.frequency.value = 20; // Sub-audible 20Hz
+                    this.keepAliveOsc.connect(silentGain);
+                    this.keepAliveOsc.start();
+
+                    // 2. Inline Web Worker Timer:
+                    // Standard setInterval is throttled to >=1000ms in background tabs.
+                    // Web Workers run on a separate thread and maintain 25ms precision while unfocused.
+                    const workerCode = `
+                        let timer = null;
+                        self.onmessage = function(e) {
+                            if (e.data === 'start') {
+                                if (!timer) timer = setInterval(() => self.postMessage('tick'), ${this.lookahead});
+                            } else if (e.data === 'stop') {
+                                clearInterval(timer);
+                                timer = null;
+                            }
+                        };
+                    `;
+                    const blob = new Blob([workerCode], { type: 'application/javascript' });
+                    this.timerWorker = new Worker(URL.createObjectURL(blob));
+                    this.timerWorker.onmessage = () => this.scheduler();
                 }
+
                 if (this.audioCtx.state === 'suspended') {
                     this.audioCtx.resume();
                 }
@@ -367,7 +401,9 @@
                 this.nextBeatIndices = new Array(this.ratios.length).fill(0);
 
                 this.scheduler();
-                this.timerID = setInterval(() => this.scheduler(), this.lookahead);
+                if (this.timerWorker) {
+                    this.timerWorker.postMessage('start');
+                }
             }
 
             /**
@@ -375,9 +411,8 @@
              */
             stop() {
                 this.isPlaying = false;
-                if (this.timerID !== null) {
-                    clearInterval(this.timerID);
-                    this.timerID = null;
+                if (this.timerWorker) {
+                    this.timerWorker.postMessage('stop');
                 }
             }
         }
