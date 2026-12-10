@@ -503,7 +503,7 @@
                 const intervalMs = (cycleDuration / r) * 1000;
                 const clampedNote = freq > 18000 ? ' [clamped to 18kHz]' : '';
                 lines.push(
-                    `[${String(idx + 1).padStart(2, '0')}] Rhythm ${r} : ${freq.toFixed(2)} Hz${clampedNote} | ${subBpm.toFixed(1)} BPM (${intervalMs.toFixed(1)} ms)`
+                    `[${String(idx + 1).padStart(2, '0')}] Rhythm ${r} : ${freq.toFixed(8)} Hz${clampedNote} | ${subBpm.toFixed(8)} BPM (${intervalMs.toFixed(8)} ms)`
                 );
             });
 
