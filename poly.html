@@ -158,8 +158,8 @@
 
     <div class="row">
         <div class="control-group">
-            <label for="bpmInput">CYCLE TEMPO (BPM: 1 - 500)</label>
-            <input type="number" id="bpmInput" value="30" min="1" max="500" step="any">
+            <label for="bpmInput">CYCLE TEMPO (BPM: 0.00001 - 500)</label>
+            <input type="number" id="bpmInput" value="30" min="0.00001" max="500" step="any">
             <span class="hint">BPM of the macro-cycle (1 full cycle per beat).</span>
         </div>
 
@@ -460,8 +460,8 @@
 
             // 2. Parse Tempo (10 to 500 BPM)
             const bpm = parseFloat(bpmInput.value);
-            if (isNaN(bpm) || bpm < 1 || bpm > 500) {
-                throw new Error('Tempo must be between 1 BPM and 500 BPM.');
+            if (isNaN(bpm) || bpm < 0.00001 || bpm > 500) {
+                throw new Error('Tempo must be between 0.00001 BPM and 500 BPM.');
             }
 
             // 3. Parse Base Frequency
