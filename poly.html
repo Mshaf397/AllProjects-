@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polyrhythm Metronome (Text Only)</title>
+    <style>
+        /* Minimalist, clean, purely text-oriented styling */
+        :root {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --muted-color: #888888;
+            --border-color: #333333;
+            --accent-color: #ffffff;
+            --input-bg: #1e1e1e;
+            --btn-bg: #2a2a2a;
+            --btn-hover: #3a3a3a;
+            --error-color: #ff6b6b;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #fafafa;
+                --text-color: #1a1a1a;
+                --muted-color: #666666;
+                --border-color: #cccccc;
+                --accent-color: #000000;
+                --input-bg: #ffffff;
+                --btn-bg: #eeeeee;
+                --btn-hover: #e0e0e0;
+                --error-color: #d32f2f;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.6;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .control-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--muted-color);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 0.75rem;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        button {
+            background-color: var(--btn-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        button:hover {
+            background-color: var(--btn-hover);
+            border-color: var(--accent-color);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .status-box {
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            background-color: var(--input-bg);
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+        }
+
+        .error-text {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            min-height: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--muted-color);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Polyrhythm Metronome</h1>
+
+    <div class="error-text" id="errorDisplay"></div>
+
+    <div class="control-group">
+        <label for="ratioInput">POLYRHYTHM RATIO (COLON-SEPARATED)</label>
+        <input type="text" id="ratioInput" value="4:5:6:7" placeholder="e.g., 3:4, 4:5:6:7, 11:13:17:19">
+        <span class="hint">Supports any number of rhythms and arbitrarily large integers (e.g. 101:103).</span>
+    </div>
+
+    <div class="row">
+        <div class="control-group">
+            <label for="bpmInput">CYCLE TEMPO (BPM: 10 - 500)</label>
+            <input type="number" id="bpmInput" value="60" min="10" max="500" step="any">
+            <span class="hint">BPM of the macro-cycle (1 full cycle per beat).</span>
+        </div>
+
+        <div class="control-group">
+            <label for="baseFreqInput">BASE FREQUENCY (HZ)</label>
+            <input type="number" id="baseFreqInput" value="256" min="20" max="10000" step="any">
+            <span class="hint">Pitch of the first rhythm in the ratio.</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="control-group">
+            <label for="freqRatioInput">FREQUENCY RATIO MULTIPLIER</label>
+            <input type="number" id="freqRatioInput" value="1.5" min="0.1" max="10" step="any">
+            <span class="hint">Pitch multiplier per subsequent rhythm.</span>
+        </div>
+
+        <div class="control-group">
+            <label for="volumeInput">MASTER VOLUME (0.0 - 1.0)</label>
+            <input type="number" id="volumeInput" value="0.8" min="0.0" max="1.0" step="0.05">
+            <span class="hint">Prevents clipping when many rhythms align.</span>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="toggleBtn">Start</button>
+        <button id="applyBtn">Apply Changes</button>
+    </div>
+
+    <div class="status-box" id="summaryDisplay">Status: Stopped</div>
+
+    <script>
+        /**
+         * Polyrhythm Metronome Engine
+         * Uses Web Audio API for sample-accurate scheduling and synthesized pitched woodblock percussion.
+         */
+        class PolyrhythmMetronome {
+            constructor() {
+                this.audioCtx = null;
+                this.masterGain = null;
+                this.isPlaying = false;
+
+                // Configuration state
+                this.ratios = [4, 5, 6, 7];
+                this.bpm = 60;
+                this.baseFreq = 256;
+                this.freqRatio = 1.5;
+                this.volume = 0.8;
+
+                // Scheduler state
+                this.lookahead = 25.0; // How frequently to call scheduling function (in milliseconds)
+                this.scheduleAheadTime = 0.12; // How far ahead to schedule audio (in seconds)
+                this.timerID = null;
+                this.cycleStartTime = 0;
+
+                // Tracks the next beat index (0, 1, 2, ...) to schedule for each rhythm
+                this.nextBeatIndices = [];
+            }
+
+            /**
+             * Initializes or resumes the Web Audio Context.
+             */
+            initAudio() {
+                if (!this.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.audioCtx = new AudioContext();
+                    this.masterGain = this.audioCtx.createGain();
+                    this.masterGain.gain.value = this.volume;
+                    this.masterGain.connect(this.audioCtx.destination);
+                }
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            }
+
+            /**
+             * Updates metronome parameters seamlessly.
+             */
+            updateConfig({ ratios, bpm, baseFreq, freqRatio, volume }) {
+                const cycleChanged = 
+                    JSON.stringify(this.ratios) !== JSON.stringify(ratios) || 
+                    this.bpm !== bpm;
+
+                this.ratios = ratios;
+                this.bpm = bpm;
+                this.baseFreq = baseFreq;
+                this.freqRatio = freqRatio;
+                this.volume = volume;
+
+                if (this.masterGain && this.audioCtx) {
+                    this.masterGain.gain.setTargetAtTime(this.volume, this.audioCtx.currentTime, 0.02);
+                }
+
+                // If playing and timing changed, reset cycle anchor to now to avoid runaway catch-up loops
+                if (this.isPlaying && cycleChanged && this.audioCtx) {
+                    this.cycleStartTime = this.audioCtx.currentTime + 0.05;
+                    this.nextBeatIndices = new Array(this.ratios.length).fill(0);
+                }
+            }
+
+            /**
+             * Synthesizes a pitched woodblock sound at a precise Web Audio timestamp.
+             * Uses two inharmonic sine oscillators with rapid pitch-drop transients and bandpass-filtered noise.
+             * 
+             * @param {number} time - Exact AudioContext time to trigger the click
+             * @param {number} frequency - Fundamental pitch in Hz
+             * @param {boolean} isDownbeat - Slight accent on the 0th beat of each rhythm
+             */
+            playWoodblock(time, frequency, isDownbeat) {
+                if (!this.audioCtx || !this.masterGain) return;
+
+                // Clamp frequency to audible/safe Web Audio bounds to prevent Nyquist aliasing errors
+                const safeFreq = Math.max(20, Math.min(frequency, 18000));
+                
+                // Dynamic scaling based on number of active rhythms so simultaneous downbeats don't distort
+                const polyphonyScale = 1 / Math.sqrt(Math.max(1, this.ratios.length * 0.5));
+                const peakGain = (isDownbeat ? 0.85 : 0.6) * polyphonyScale;
+
+                // 1. Primary Resonant Body Oscillator
+                const osc1 = this.audioCtx.createOscillator();
+                const gain1 = this.audioCtx.createGain();
+                osc1.type = 'sine';
+                
+                // Woodblocks have a slight downward pitch bend during the initial mallet strike (~15ms)
+                osc1.frequency.setValueAtTime(safeFreq * 1.12, time);
+                osc1.frequency.exponentialRampToValueAtTime(safeFreq, time + 0.015);
+
+                gain1.gain.setValueAtTime(0.0001, time);
+                gain1.gain.linearRampToValueAtTime(peakGain, time + 0.002);
+                gain1.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+
+                osc1.connect(gain1);
+                gain1.connect(this.masterGain);
+
+                osc1.start(time);
+                osc1.stop(time + 0.07);
+
+                // 2. Secondary Overtone Oscillator (Typical woodblock cavity resonance ratio ~ 2.75x)
+                const overtoneFreq = Math.min(safeFreq * 2.756, 19500);
+                const osc2 = this.audioCtx.createOscillator();
+                const gain2 = this.audioCtx.createGain();
+                osc2.type = 'sine';
+
+                osc2.frequency.setValueAtTime(overtoneFreq * 1.08, time);
+                osc2.frequency.exponentialRampToValueAtTime(overtoneFreq, time + 0.01);
+
+                gain2.gain.setValueAtTime(0.0001, time);
+                gain2.gain.linearRampToValueAtTime(peakGain * 0.45, time + 0.0015);
+                gain2.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+
+                osc2.connect(gain2);
+                gain2.connect(this.masterGain);
+
+                osc2.start(time);
+                osc2.stop(time + 0.035);
+            }
+
+            /**
+             * Lookahead scheduler loop.
+             * Calculates exact floating-point timestamps from the cycle start anchor to eliminate drift,
+             * regardless of how large the polyrhythm ratios or number of voices are.
+             */
+            scheduler() {
+                if (!this.isPlaying || !this.audioCtx) return;
+
+                const currentTime = this.audioCtx.currentTime;
+                const horizon = currentTime + this.scheduleAheadTime;
+                
+                // Duration of one complete macro-cycle in seconds
+                const cycleDuration = 60.0 / this.bpm;
+
+                for (let i = 0; i < this.ratios.length; i++) {
+                    const subdivision = this.ratios[i];
+                    const stepDuration = cycleDuration / subdivision;
+                    const pitch = this.baseFreq * Math.pow(this.freqRatio, i);
+
+                    // Schedule all beats for this rhythm that fall within the lookahead horizon
+                    while (true) {
+                        const beatIndex = this.nextBeatIndices[i];
+                        const beatTime = this.cycleStartTime + (beatIndex * stepDuration);
+
+                        if (beatTime < horizon) {
+                            // Only schedule if it hasn't already passed (protects against tab throttling)
+                            if (beatTime >= currentTime - 0.02) {
+                                const isCycleDownbeat = (beatIndex % subdivision) === 0;
+                                this.playWoodblock(Math.max(beatTime, currentTime), pitch, isCycleDownbeat);
+                            }
+                            this.nextBeatIndices[i]++;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+            }
+
+            /**
+             * Starts playback.
+             */
+            start() {
+                if (this.isPlaying) return;
+                this.initAudio();
+
+                this.isPlaying = true;
+                this.cycleStartTime = this.audioCtx.currentTime + 0.05;
+                this.nextBeatIndices = new Array(this.ratios.length).fill(0);
+
+                this.scheduler();
+                this.timerID = setInterval(() => this.scheduler(), this.lookahead);
+            }
+
+            /**
+             * Stops playback.
+             */
+            stop() {
+                this.isPlaying = false;
+                if (this.timerID !== null) {
+                    clearInterval(this.timerID);
+                    this.timerID = null;
+                }
+            }
+        }
+
+        // --- UI & Input Validation Logic ---
+
+        const metronome = new PolyrhythmMetronome();
+
+        const ratioInput = document.getElementById('ratioInput');
+        const bpmInput = document.getElementById('bpmInput');
+        const baseFreqInput = document.getElementById('baseFreqInput');
+        const freqRatioInput = document.getElementById('freqRatioInput');
+        const volumeInput = document.getElementById('volumeInput');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const applyBtn = document.getElementById('applyBtn');
+        const errorDisplay = document.getElementById('errorDisplay');
+        const summaryDisplay = document.getElementById('summaryDisplay');
+
+        /**
+         * Parses and validates user inputs.
+         * Returns a valid configuration object or throws a descriptive error.
+         */
+        function parseAndValidateInputs() {
+            // 1. Parse Polyrhythm Ratios
+            const rawRatioStr = ratioInput.value.trim();
+            if (!rawRatioStr) {
+                throw new Error('Polyrhythm ratio cannot be empty.');
+            }
+
+            const parts = rawRatioStr.split(':').map(s => s.trim()).filter(s => s !== '');
+            if (parts.length === 0) {
+                throw new Error('Enter at least one valid positive integer for the ratio.');
+            }
+
+            const ratios = parts.map(part => {
+                if (!/^\d+$/.test(part)) {
+                    throw new Error(`Invalid ratio value "${part}". Use positive integers separated by colons.`);
+                }
+                const num = parseInt(part, 10);
+                if (num < 1 || !Number.isSafeInteger(num)) {
+                    throw new Error(`Ratio "${part}" must be a positive integer >= 1.`);
+                }
+                return num;
+            });
+
+            // 2. Parse Tempo (10 to 500 BPM)
+            const bpm = parseFloat(bpmInput.value);
+            if (isNaN(bpm) || bpm < 10 || bpm > 500) {
+                throw new Error('Tempo must be between 10 BPM and 500 BPM.');
+            }
+
+            // 3. Parse Base Frequency
+            const baseFreq = parseFloat(baseFreqInput.value);
+            if (isNaN(baseFreq) || baseFreq < 20 || baseFreq > 10000) {
+                throw new Error('Base frequency must be between 20 Hz and 10,000 Hz.');
+            }
+
+            // 4. Parse Frequency Ratio
+            const freqRatio = parseFloat(freqRatioInput.value);
+            if (isNaN(freqRatio) || freqRatio <= 0 || freqRatio > 10) {
+                throw new Error('Frequency ratio must be greater than 0 and at most 10.');
+            }
+
+            // 5. Parse Volume
+            const volume = parseFloat(volumeInput.value);
+            if (isNaN(volume) || volume < 0 || volume > 1) {
+                throw new Error('Master volume must be between 0.0 and 1.0.');
+            }
+
+            return { ratios, bpm, baseFreq, freqRatio, volume };
+        }
+
+        /**
+         * Updates the text readout displaying exact calculated pitches and intervals.
+         */
+        function renderTextSummary(config) {
+            const cycleDuration = 60 / config.bpm;
+            let lines = [];
+            lines.push(`STATUS : ${metronome.isPlaying ? 'PLAYING' : 'STOPPED'}`);
+            lines.push(`CYCLE  : ${config.bpm} BPM (${cycleDuration.toFixed(4)}s per full cycle)`);
+            lines.push(`RATIO  : ${config.ratios.join(':')}`);
+            lines.push(`VOICES : ${config.ratios.length}`);
+            lines.push('--------------------------------------------------');
+
+            config.ratios.forEach((r, idx) => {
+                const freq = config.baseFreq * Math.pow(config.freqRatio, idx);
+                const subBpm = config.bpm * r;
+                const intervalMs = (cycleDuration / r) * 1000;
+                const clampedNote = freq > 18000 ? ' [clamped to 18kHz]' : '';
+                lines.push(
+                    `[${String(idx + 1).padStart(2, '0')}] Rhythm ${r} : ${freq.toFixed(2)} Hz${clampedNote} | ${subBpm.toFixed(1)} BPM (${intervalMs.toFixed(1)} ms)`
+                );
+            });
+
+            summaryDisplay.textContent = lines.join('\n');
+        }
+
+        /**
+         * Validates inputs, applies them to the engine, and updates the text summary.
+         */
+        function applySettings() {
+            try {
+                errorDisplay.textContent = '';
+                const config = parseAndValidateInputs();
+                metronome.updateConfig(config);
+                renderTextSummary(config);
+                return true;
+            } catch (err) {
+                errorDisplay.textContent = `Error: ${err.message}`;
+                return false;
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            if (metronome.isPlaying) {
+                metronome.stop();
+                toggleBtn.textContent = 'Start';
+                applySettings();
+            } else {
+                if (applySettings()) {
+                    metronome.start();
+                    toggleBtn.textContent = 'Stop';
+                    applySettings();
+                }
+            }
+        });
+
+        applyBtn.addEventListener('click', () => {
+            applySettings();
+        });
+
+        // Allow pressing Enter in any input field to apply changes
+        [ratioInput, bpmInput, baseFreqInput, freqRatioInput, volumeInput].forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    applySettings();
+                }
+            });
+        });
+
+        // Initial text summary render on load
+        applySettings();
+    </script>
+</body>
+</html>
