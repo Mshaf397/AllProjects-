@@ -460,8 +460,8 @@
 
             // 2. Parse Tempo (10 to 500 BPM)
             const bpm = parseFloat(bpmInput.value);
-            if (isNaN(bpm) || bpm < 10 || bpm > 500) {
-                throw new Error('Tempo must be between 10 BPM and 500 BPM.');
+            if (isNaN(bpm) || bpm < 1 || bpm > 500) {
+                throw new Error('Tempo must be between 1 BPM and 500 BPM.');
             }
 
             // 3. Parse Base Frequency
@@ -472,8 +472,8 @@
 
             // 4. Parse Frequency Ratio
             const freqRatio = parseFloat(freqRatioInput.value);
-            if (isNaN(freqRatio) || freqRatio <= 0 || freqRatio > 10) {
-                throw new Error('Frequency ratio must be greater than 0 and at most 10.');
+            if (isNaN(freqRatio) || freqRatio <= 1 || freqRatio > 2) {
+                throw new Error('Frequency ratio must be greater than 1 and at most 2.');
             }
 
             // 5. Parse Volume
