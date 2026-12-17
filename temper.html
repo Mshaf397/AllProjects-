@@ -3,250 +3,542 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EDY Val Finder</title>
+    <title>Microtonal Comma Finder</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background-color: #0f172a;
-            color: #f8fafc;
-            font-family: system-ui, -apple-system, sans-serif;
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
         }
-        .card {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-        input {
-            background-color: #334155;
-            border: 1px solid #475569;
-            color: white;
-            padding: 0.5rem;
-            border-radius: 0.375rem;
-            width: 100%;
-        }
-        input:focus {
-            outline: 2px solid #38bdf8;
-            border-color: transparent;
-        }
-        .result-box {
-            background-color: #0f172a;
-            border-left: 4px solid #38bdf8;
-            padding: 1rem;
-            margin-top: 1rem;
-        }
-    </style>
+    </script>
 </head>
-<body class="p-4 md:p-8">
-    <div class="max-w-2xl mx-auto">
-        <header class="mb-8 text-center">
-            <h1 class="text-3xl font-bold text-sky-400 mb-2">EDY Val Finder</h1>
-            <p class="text-slate-400">Determine and adjust vals to temper out specific commas.</p>
-        </header>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 
-        <div class="card space-y-6">
-            <!-- EDY Input -->
+    <!-- Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-                <label class="block text-sm font-medium mb-1">Equal-Step Tuning (e.g., 12ed2, 17ed3, 31ed3/2)</label>
-                <input type="text" id="edyInput" placeholder="12ed2" value="12ed2">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">
+                    Microtonal Comma Finder
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Find tempered-out commas <span class="font-mono text-slate-300">a/b</span> (<span class="font-mono text-slate-300">a &gt; b &ge; 20</span>) in any rational subgroup &amp; val mapping
+                </p>
             </div>
-
-            <!-- Subgroup Input -->
-            <div>
-                <label class="block text-sm font-medium mb-1">Subgroup (e.g., 5, 11, 2.3.5, 2.3.11/5)</label>
-                <input type="text" id="subgroupInput" placeholder="5" value="5">
-                <p class="text-xs text-slate-500 mt-1">Enter a prime for a limit, or generators separated by dots.</p>
-            </div>
-
-            <!-- Comma Input -->
-            <div>
-                <label class="block text-sm font-medium mb-1">Comma to Vanish (e.g., -4 4 -1)</label>
-                <input type="text" id="commaInput" placeholder="-4 4 -1" value="-4 4 -1">
-                <p class="text-xs text-slate-500 mt-1">Integers representing generator exponents in the subgroup.</p>
-            </div>
-
-            <button onclick="calculateVal()" class="w-full bg-sky-600 hover:bg-sky-500 transition-colors py-3 rounded-lg font-semibold">
-                Calculate & Check Val
-            </button>
-
-            <div id="errorBox" class="hidden p-3 bg-red-900/50 border border-red-500 text-red-200 rounded text-sm"></div>
-
-            <div id="results" class="hidden space-y-4">
-                <div class="result-box">
-                    <h3 class="text-sky-400 font-bold uppercase text-xs tracking-wider mb-2">Tuning Info</h3>
-                    <div id="tuningInfo" class="text-sm"></div>
-                </div>
-
-                <div class="result-box">
-                    <h3 class="text-sky-400 font-bold uppercase text-xs tracking-wider mb-2">Subgroup Generators</h3>
-                    <div id="generatorInfo" class="text-sm"></div>
-                </div>
-
-                <div class="result-box border-l-purple-500">
-                    <h3 class="text-purple-400 font-bold uppercase text-xs tracking-wider mb-2">Patent Val Analysis</h3>
-                    <div id="patentInfo" class="text-sm"></div>
-                </div>
-
-                <div id="adjustmentContainer" class="result-box border-l-emerald-500 hidden">
-                    <h3 class="text-emerald-400 font-bold uppercase text-xs tracking-wider mb-2">Adjustment Required</h3>
-                    <div id="adjustmentInfo" class="text-sm"></div>
-                </div>
+            <!-- Quick Preset Buttons -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="loadPreset('2.3.5.7', '5 8 12 14', 40)" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    5-EDO (7-limit)
+                </button>
+                <button type="button" onclick="loadPreset('2.3.7/2', '3 7 9', 60)" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    2.3.7/2
+                </button>
+                <button type="button" onclick="loadPreset('2.3.5.7', '12 19 28 34', 100)" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    12-EDO (7-limit)
+                </button>
             </div>
         </div>
-        
-        <footer class="mt-8 text-center text-slate-500 text-xs">
-            Current Time: <span id="clock"></span>
-        </footer>
-    </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Input Card -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <form id="commaForm" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Subgroup Input -->
+                    <div>
+                        <label for="subgroupInput" class="block text-sm font-medium text-slate-200 mb-1.5">
+                            Subgroup Elements
+                        </label>
+                        <input
+                            type="text"
+                            id="subgroupInput"
+                            value="2.3.5.7"
+                            placeholder="e.g. 2.3.5.7 or 2.3.7/2"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none font-mono text-sm text-slate-100 placeholder-slate-500 transition"
+                            required
+                        >
+                        <p class="mt-1.5 text-xs text-slate-400">
+                            Dot-separated ratios or primes (e.g., <span class="font-mono text-slate-300">2.3.5.7</span>, <span class="font-mono text-slate-300">3.7.13</span>, <span class="font-mono text-slate-300">2.3.7/2</span>)
+                        </p>
+                    </div>
+
+                    <!-- Mapping Input -->
+                    <div>
+                        <label for="mappingInput" class="block text-sm font-medium text-slate-200 mb-1.5">
+                            Mapping Elements (Steps)
+                        </label>
+                        <input
+                            type="text"
+                            id="mappingInput"
+                            value="5 8 12 14"
+                            placeholder="e.g. 5 8 12 14"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none font-mono text-sm text-slate-100 placeholder-slate-500 transition"
+                            required
+                        >
+                        <p class="mt-1.5 text-xs text-slate-400">
+                            Space-separated step counts matching each subgroup element
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+                    <!-- Highest Harmonic Input -->
+                    <div class="w-full sm:w-56">
+                        <label for="limitInput" class="block text-sm font-medium text-slate-200 mb-1.5">
+                            Highest Harmonic (Limit)
+                        </label>
+                        <input
+                            type="number"
+                            id="limitInput"
+                            value="40"
+                            min="20"
+                            max="1000"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none font-mono text-sm text-slate-100 transition"
+                            required
+                        >
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button
+                        type="submit"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-900/30 transition flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                        <span>Find Commas</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Inline Error / Message Box (no alert()) -->
+            <div id="errorBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-sm"></div>
+        </section>
+
+        <!-- Summary & Results Section -->
+        <section id="resultsSection" class="space-y-4 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-100">
+                        Found Commas
+                        <span id="commaCountBadge" class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            0
+                        </span>
+                    </h2>
+                    <p id="statsText" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center">
+                <p class="text-slate-300 font-medium text-base">No commas in range and subgroup</p>
+                <p class="text-slate-500 text-sm mt-1">Try raising the highest harmonic limit or adjusting the mapping.</p>
+            </div>
+
+            <!-- Commas Grid -->
+            <div id="commasGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        Exact rational prime-monzo solver &bull; Checks harmonics <span class="font-mono">20 &le; n &le; limit</span>
+    </footer>
 
     <script>
-        // Update clock in 24h format
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('clock').innerText = now.toLocaleTimeString('en-GB', { hour12: false });
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
-
-        function parseRatio(str) {
-            if (str.includes('/')) {
-                const parts = str.split('/');
-                return parseFloat(parts[0]) / parseFloat(parts[1]);
+        /**
+         * Greatest Common Divisor for BigInt values.
+         */
+        function bigGcd(a, b) {
+            a = a < 0n ? -a : a;
+            b = b < 0n ? -b : b;
+            while (b !== 0n) {
+                const t = a % b;
+                a = b;
+                b = t;
             }
-            return parseFloat(str);
+            return a;
         }
 
-        function getPrimes(limit) {
-            const primes = [];
-            for (let i = 2; i <= limit; i++) {
-                let isPrime = true;
-                for (let j = 2; j <= Math.sqrt(i); j++) {
-                    if (i % j === 0) { isPrime = false; break; }
-                }
-                if (isPrime) primes.push(i);
+        /**
+         * Normalizes a rational number represented as { n: BigInt, d: BigInt }.
+         */
+        function makeFrac(n, d = 1n) {
+            if (d === 0n) throw new Error("Division by zero in rational arithmetic.");
+            if (d < 0n) {
+                n = -n;
+                d = -d;
             }
-            return primes;
+            if (n === 0n) return { n: 0n, d: 1n };
+            const g = bigGcd(n, d);
+            return { n: n / g, d: d / g };
         }
 
-        function ratioToCents(r) {
-            return 1200 * Math.log2(r);
+        function fracAdd(a, b) { return makeFrac(a.n * b.d + b.n * a.d, a.d * b.d); }
+        function fracSub(a, b) { return makeFrac(a.n * b.d - b.n * a.d, a.d * b.d); }
+        function fracMul(a, b) { return makeFrac(a.n * b.n, a.d * b.d); }
+        function fracDiv(a, b) { return makeFrac(a.n * b.d, a.d * b.n); }
+        function fracIsZero(a) { return a.n === 0n; }
+
+        /**
+         * Prime factorization of a positive integer into a Map<prime, exponent>.
+         */
+        function factorize(num) {
+            const factors = new Map();
+            let n = Math.abs(Math.floor(num));
+            if (n <= 1) return factors;
+
+            let d = 2;
+            while (d * d <= n) {
+                while (n % d === 0) {
+                    factors.set(d, (factors.get(d) || 0) + 1);
+                    n /= d;
+                }
+                d = (d === 2) ? 3 : d + 2;
+            }
+            if (n > 1) {
+                factors.set(n, (factors.get(n) || 0) + 1);
+            }
+            return factors;
         }
 
-        function calculateVal() {
-            const errorBox = document.getElementById('errorBox');
-            const results = document.getElementById('results');
-            const adjustmentContainer = document.getElementById('adjustmentContainer');
-            
-            errorBox.classList.add('hidden');
-            results.classList.add('hidden');
-            adjustmentContainer.classList.add('hidden');
+        /**
+         * Parses a subgroup element string (e.g. "7", "7/2") into a Map<prime, exponent>.
+         */
+        function parseRatioToMonzo(token) {
+            const parts = token.split('/');
+            if (parts.length > 2) {
+                throw new Error(`Invalid subgroup element: "${token}"`);
+            }
+            const num = Number(parts[0]);
+            const den = parts.length === 2 ? Number(parts[1]) : 1;
 
-            try {
-                // 1. Parse EDY
-                const edyRaw = document.getElementById('edyInput').value.trim().toLowerCase();
-                const edyMatch = edyRaw.match(/^(\d+)ed([\d.\/]+)$/);
-                if (!edyMatch) throw new Error("Invalid EDY format. Use e.g. 12ed2");
-                
-                const stepsCount = parseInt(edyMatch[1]);
-                const equaveRatio = parseRatio(edyMatch[2]);
-                const equaveCents = ratioToCents(equaveRatio);
-                const stepSize = equaveCents / stepsCount;
+            if (!Number.isInteger(num) || num <= 0 || !Number.isInteger(den) || den <= 0) {
+                throw new Error(`Subgroup elements must be positive integers or fractions: "${token}"`);
+            }
 
-                // 2. Parse Subgroup
-                const subInput = document.getElementById('subgroupInput').value.trim();
-                let generators = [];
-                if (!subInput.includes('.') && !isNaN(subInput)) {
-                    generators = getPrimes(parseInt(subInput));
-                } else {
-                    generators = subInput.split('.').map(s => parseRatio(s.trim()));
+            const monzo = new Map();
+            const numFactors = factorize(num);
+            const denFactors = factorize(den);
+
+            for (const [p, e] of numFactors.entries()) {
+                monzo.set(p, (monzo.get(p) || 0) + e);
+            }
+            for (const [p, e] of denFactors.entries()) {
+                monzo.set(p, (monzo.get(p) || 0) - e);
+            }
+            // Remove zero exponents
+            for (const [p, e] of monzo.entries()) {
+                if (e === 0) monzo.delete(p);
+            }
+            return monzo;
+        }
+
+        /**
+         * Solves A * x = b for exact rational x using Gauss-Jordan elimination.
+         * Returns the solution vector x (as BigInt/number-ready fractions) if consistent,
+         * or null if no solution exists.
+         * Note: Checks that all entries of x are integers (so the harmonic is generated
+         * by integer powers of the subgroup elements).
+         */
+        function solveIntegerSubgroup(generatorMatrix, targetVec, numRows, numCols) {
+            // Build augmented matrix [A | b]
+            const mat = [];
+            for (let r = 0; r < numRows; r++) {
+                const row = [];
+                for (let c = 0; c < numCols; c++) {
+                    row.push(makeFrac(BigInt(generatorMatrix[r][c]), 1n));
+                }
+                row.push(makeFrac(BigInt(targetVec[r]), 1n));
+                mat.push(row);
+            }
+
+            const pivotCols = [];
+            let pivotRow = 0;
+
+            for (let col = 0; col < numCols && pivotRow < numRows; col++) {
+                // Find non-zero pivot in this column
+                let found = -1;
+                for (let r = pivotRow; r < numRows; r++) {
+                    if (!fracIsZero(mat[r][col])) {
+                        found = r;
+                        break;
+                    }
+                }
+                if (found === -1) continue;
+
+                // Swap rows
+                if (found !== pivotRow) {
+                    const tmp = mat[pivotRow];
+                    mat[pivotRow] = mat[found];
+                    mat[found] = tmp;
                 }
 
-                // 3. Parse Comma
-                const commaInput = document.getElementById('commaInput').value.trim();
-                const commaParts = commaInput.split(/\s+/).map(Number);
-                if (commaParts.length > generators.length) {
-                    throw new Error(`Too many values in comma (${commaParts.length}) for subgroup size (${generators.length})`);
+                // Scale pivot row to 1
+                const pivotVal = mat[pivotRow][col];
+                for (let c = col; c <= numCols; c++) {
+                    mat[pivotRow][c] = fracDiv(mat[pivotRow][c], pivotVal);
                 }
-                // Pad with zeros
-                const fullComma = generators.map((_, i) => commaParts[i] || 0);
 
-                // 4. Calculations
-                const genCents = generators.map(ratioToCents);
-                const patentVal = genCents.map(c => Math.round(c / stepSize));
-
-                // Dot product
-                let dotProduct = 0;
-                fullComma.forEach((exp, i) => {
-                    dotProduct += exp * patentVal[i];
-                });
-
-                // Display Info
-                document.getElementById('tuningInfo').innerHTML = `
-                    Step size: <b>${stepSize.toFixed(4)} cents</b><br>
-                    Equave: ${equaveRatio} (${equaveCents.toFixed(2)} cents)
-                `;
-
-                document.getElementById('generatorInfo').innerHTML = generators.map((g, i) => 
-                    `Gen ${i+1} (${g}): ${genCents[i].toFixed(4)} cents`
-                ).join('<br>');
-
-                const patentValStr = `⟨${patentVal.join(' ')}]`;
-                document.getElementById('patentInfo').innerHTML = `
-                    Patent Val: <b class="text-white">${patentValStr}</b><br>
-                    Dot Product with comma: <span class="${dotProduct === 0 ? 'text-emerald-400' : 'text-orange-400'}">${dotProduct}</span>
-                `;
-
-                // 5. Adjustment logic
-                if (dotProduct !== 0) {
-                    adjustmentContainer.classList.remove('hidden');
-                    
-                    // We need to find an adjustment such that:
-                    // sum( (patentVal[i] + adj[i]) * comma[i] ) = 0
-                    // simplified: dotProduct + sum(adj[i] * comma[i]) = 0
-                    // We look for the simplest adjustment (smallest integer change)
-                    // Usually we change the mapping of one generator where the comma has a non-zero exponent.
-                    
-                    let adjustmentFound = false;
-                    let solutionHTML = "";
-
-                    // Try adjusting single generators first
-                    for (let i = 0; i < generators.length; i++) {
-                        if (fullComma[i] !== 0) {
-                            // If we adjust mapping i by 'k', we change dot product by k * comma[i]
-                            // We need k * comma[i] = -dotProduct
-                            if ((-dotProduct) % fullComma[i] === 0) {
-                                const k = (-dotProduct) / fullComma[i];
-                                const adjustedVal = [...patentVal];
-                                adjustedVal[i] += k;
-                                
-                                solutionHTML += `
-                                    <div class="mb-2">
-                                        To vanish the comma, adjust generator <b>${generators[i]}</b> by <b>${k > 0 ? '+' : ''}${k}</b> steps.<br>
-                                        Adjusted Val: <b class="text-white font-mono text-lg">⟨${adjustedVal.join(' ')}]</b><br>
-                                        <span class="text-slate-400 text-xs">Mapped cents: ${(adjustedVal[i] * stepSize).toFixed(2)} vs JI ${genCents[i].toFixed(2)}</span>
-                                    </div>
-                                `;
-                                adjustmentFound = true;
-                            }
+                // Eliminate other rows
+                for (let r = 0; r < numRows; r++) {
+                    if (r !== pivotRow && !fracIsZero(mat[r][col])) {
+                        const factor = mat[r][col];
+                        for (let c = col; c <= numCols; c++) {
+                            mat[r][c] = fracSub(mat[r][c], fracMul(factor, mat[pivotRow][c]));
                         }
                     }
-
-                    if (!adjustmentFound) {
-                        solutionHTML = "No simple single-generator adjustment found. Multiple generators must be adjusted simultaneously to satisfy the vanishing condition.";
-                    }
-                    document.getElementById('adjustmentInfo').innerHTML = solutionHTML;
-                } else {
-                    document.getElementById('patentInfo').innerHTML += `<br><span class="text-emerald-400 text-xs font-bold">✓ This interval is already tempered out!</span>`;
                 }
 
-                results.classList.remove('hidden');
+                pivotCols.push({ row: pivotRow, col });
+                pivotRow++;
+            }
+
+            // Check consistency: any zero row with non-zero RHS means no solution
+            for (let r = pivotRow; r < numRows; r++) {
+                if (!fracIsZero(mat[r][numCols])) {
+                    return null;
+                }
+            }
+
+            // Extract solution (free variables default to 0)
+            const sol = new Array(numCols).fill(null).map(() => makeFrac(0n, 1n));
+            for (const { row, col } of pivotCols) {
+                sol[col] = mat[row][numCols];
+            }
+
+            // Verify every exponent is an exact integer (denominator === 1)
+            const intSol = [];
+            for (let c = 0; c < numCols; c++) {
+                if (sol[c].d !== 1n) {
+                    return null;
+                }
+                intSol.push(Number(sol[c].n));
+            }
+            return intSol;
+        }
+
+        /**
+         * Simple GCD for standard JS numbers.
+         */
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                const t = a % b;
+                a = b;
+                b = t;
+            }
+            return a;
+        }
+
+        /**
+         * Displays an error message inline.
+         */
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideError() {
+            const box = document.getElementById('errorBox');
+            box.classList.add('hidden');
+            box.textContent = '';
+        }
+
+        /**
+         * Loads a preset example and immediately runs the search.
+         */
+        function loadPreset(subgroup, mapping, limit) {
+            document.getElementById('subgroupInput').value = subgroup;
+            document.getElementById('mappingInput').value = mapping;
+            document.getElementById('limitInput').value = limit;
+            findCommas();
+        }
+
+        /**
+         * Main comma-finding routine.
+         */
+        function findCommas() {
+            hideError();
+
+            const subgroupRaw = document.getElementById('subgroupInput').value.trim();
+            const mappingRaw = document.getElementById('mappingInput').value.trim();
+            const limitRaw = Number(document.getElementById('limitInput').value);
+
+            if (!subgroupRaw) {
+                return showError("Please enter at least one subgroup element (e.g. 2.3.5.7).");
+            }
+            if (!mappingRaw) {
+                return showError("Please enter mapping elements matching your subgroup (e.g. 5 8 12 14).");
+            }
+            if (!Number.isInteger(limitRaw) || limitRaw < 20) {
+                return showError("Highest harmonic must be an integer of at least 20.");
+            }
+            if (limitRaw > 2000) {
+                return showError("Please keep the highest harmonic at 2000 or below for fast browser performance.");
+            }
+
+            try {
+                // Parse subgroup elements (split on dots)
+                const subgroupTokens = subgroupRaw.split('.').map(s => s.trim()).filter(Boolean);
+                // Parse mapping elements (split on whitespace or commas)
+                const mappingTokens = mappingRaw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+
+                if (subgroupTokens.length !== mappingTokens.length) {
+                    return showError(
+                        `Mismatch: You entered ${subgroupTokens.length} subgroup element(s) ` +
+                        `and ${mappingTokens.length} mapping element(s). They must match.`
+                    );
+                }
+
+                const mapping = mappingTokens.map(tok => {
+                    const val = Number(tok);
+                    if (!Number.isFinite(val) || !Number.isInteger(val)) {
+                        throw new Error(`Mapping element must be an integer: "${tok}"`);
+                    }
+                    return val;
+                });
+
+                // Build prime basis across all subgroup elements
+                const genMonzos = subgroupTokens.map(parseRatioToMonzo);
+                const primeSet = new Set();
+                for (const m of genMonzos) {
+                    for (const p of m.keys()) primeSet.add(p);
+                }
+                const primes = Array.from(primeSet).sort((a, b) => a - b);
+                const primeIndex = new Map(primes.map((p, i) => [p, i]));
+
+                // Build matrix A where rows are primes and cols are subgroup elements
+                const numRows = primes.length;
+                const numCols = genMonzos.length;
+                const A = Array.from({ length: numRows }, () => new Array(numCols).fill(0));
+                for (let c = 0; c < numCols; c++) {
+                    for (const [p, e] of genMonzos[c].entries()) {
+                        A[primeIndex.get(p)][c] = e;
+                    }
+                }
+
+                // Check all whole numbers from 20 up to limit
+                const members = []; // { n, steps }
+                for (let n = 20; n <= limitRaw; n++) {
+                    const nFactors = factorize(n);
+
+                    // Quick reject: if n has a prime not in our subgroup's prime basis, skip
+                    let outsideBasis = false;
+                    const targetVec = new Array(numRows).fill(0);
+                    for (const [p, e] of nFactors.entries()) {
+                        if (!primeIndex.has(p)) {
+                            outsideBasis = true;
+                            break;
+                        }
+                        targetVec[primeIndex.get(p)] = e;
+                    }
+                    if (outsideBasis) continue;
+
+                    // Solve A * x = targetVec for integer exponents x
+                    const exps = solveIntegerSubgroup(A, targetVec, numRows, numCols);
+                    if (exps === null) continue;
+
+                    // Compute mapped steps: sum(exps[i] * mapping[i])
+                    let steps = 0;
+                    for (let i = 0; i < numCols; i++) {
+                        steps += exps[i] * mapping[i];
+                    }
+                    members.push({ n, steps });
+                }
+
+                // Find all pairs (a, b) with a > b and steps(a) - steps(b) == 0
+                // Deduplicate simplified fractions a/b
+                const commaMap = new Map(); // key "a/b" -> { a, b, cents }
+                const bySteps = new Map();
+
+                for (const item of members) {
+                    if (!bySteps.has(item.steps)) {
+                        bySteps.set(item.steps, []);
+                    }
+                    const group = bySteps.get(item.steps);
+                    for (const prev of group) {
+                        const a = item.n;
+                        const b = prev.n;
+                        const g = gcd(a, b);
+                        const sa = a / g;
+                        const sb = b / g;
+                        const key = `${sa}/${sb}`;
+                        if (!commaMap.has(key)) {
+                            const cents = 1200 * Math.log2(sa / sb);
+                            commaMap.set(key, { a: sa, b: sb, cents });
+                        }
+                    }
+                    group.push(item);
+                }
+
+                // Sort commas by size (cents ascending)
+                const commas = Array.from(commaMap.values()).sort((x, y) => x.cents - y.cents);
+
+                // Render results
+                const resultsSection = document.getElementById('resultsSection');
+                const commasGrid = document.getElementById('commasGrid');
+                const emptyState = document.getElementById('emptyState');
+                const badge = document.getElementById('commaCountBadge');
+                const statsText = document.getElementById('statsText');
+
+                resultsSection.classList.remove('hidden');
+                badge.textContent = commas.length;
+                statsText.textContent = `${members.length} harmonic${members.length === 1 ? '' : 's'} in subgroup between 20 and ${limitRaw}`;
+
+                commasGrid.innerHTML = '';
+
+                if (commas.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    const fragment = document.createDocumentFragment();
+                    for (const c of commas) {
+                        const card = document.createElement('div');
+                        card.className = "bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-4 flex flex-col items-center justify-center text-center transition shadow-sm";
+                        card.innerHTML = `
+                            <div class="font-mono text-lg font-semibold text-indigo-300 tracking-tight">${c.a}/${c.b}</div>
+                            <div class="text-xs text-slate-500 mt-1 font-mono">${c.cents.toFixed(2)}¢</div>
+                        `;
+                        fragment.appendChild(card);
+                    }
+                    commasGrid.appendChild(fragment);
+                }
 
             } catch (err) {
-                errorBox.innerText = err.message;
-                errorBox.classList.remove('hidden');
+                showError(err.message || "An error occurred while computing commas.");
             }
         }
+
+        // Handle form submit
+        document.getElementById('commaForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            findCommas();
+        });
+
+        // Run once on load with the default 5-EDO 7-limit example
+        window.addEventListener('DOMContentLoaded', () => {
+            findCommas();
+        });
     </script>
 </body>
 </html>
