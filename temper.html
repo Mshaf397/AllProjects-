@@ -104,9 +104,8 @@
                         <input
                             type="number"
                             id="limitInput"
-                            value="40"
-                            min="20"
-                            max="1000"
+                            value="100"
+                            min="30"
                             class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none font-mono text-sm text-slate-100 transition"
                             required
                         >
@@ -390,11 +389,11 @@
             if (!mappingRaw) {
                 return showError("Please enter mapping elements matching your subgroup (e.g. 5 8 12 14).");
             }
-            if (!Number.isInteger(limitRaw) || limitRaw < 20) {
-                return showError("Highest harmonic must be an integer of at least 20.");
+            if (!Number.isInteger(limitRaw) || limitRaw < 30) {
+                return showError("Highest harmonic must be an integer of at least 30.");
             }
-            if (limitRaw > 2000) {
-                return showError("Please keep the highest harmonic at 2000 or below for fast browser performance.");
+            if (limitRaw > 1000000) {
+                return showError("Please keep the highest harmonic at 1000000 or below for fast browser performance.");
             }
 
             try {
