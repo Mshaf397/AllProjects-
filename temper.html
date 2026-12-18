@@ -516,7 +516,7 @@
                         card.className = "bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-xl p-4 flex flex-col items-center justify-center text-center transition shadow-sm";
                         card.innerHTML = `
                             <div class="font-mono text-lg font-semibold text-indigo-300 tracking-tight">${c.a}/${c.b}</div>
-                            <div class="text-xs text-slate-500 mt-1 font-mono">${c.cents.toFixed(2)}¢</div>
+                            <div class="text-xs text-slate-500 mt-1 font-mono">${c.cents.toFixed(3)}¢</div>
                         `;
                         fragment.appendChild(card);
                     }
