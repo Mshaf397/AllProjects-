@@ -137,6 +137,18 @@
                 const etCents = roundedStepCount * stepSizeCents;
                 const absError = etCents - jiCents;
                 const relError = (absError / stepSizeCents) * 100;
+                
+                function getErrorColorClass(relError) {
+  const err = Math.abs(relError);
+
+  if (Number.isNaN(err)) return 'text-slate-400';
+  if (err <= 5) return 'text-green-600';
+  if (err <= 10) return 'text-lime-600';
+  if (err <= 15) return 'text-amber-500';
+  if (err <= 20) return 'text-yellow-600';
+  if (err <= 25) return 'text-orange-600';
+  return 'text-red-600';
+}
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
@@ -144,9 +156,9 @@
                     <td class="p-4 text-slate-600">${jiCents.toFixed(6)}¢</td>
                     <td class="p-4 font-bold text-blue-700">${roundedStepCount}</td>
                     <td class="p-4 text-slate-600">${etCents.toFixed(6)}¢</td>
-                    <td class="p-4 ${Math.abs(relError) > 25 ? 'text-orange-600' : 'text-green-600'}">
-                        ${absError > 0 ? '+' : ''}${absError.toFixed(6)}¢
-                    </td>
+                    <td class="p-4 ${getErrorColorClass(relError)}">
+  ${absError > 0 ? '+' : ''}${absError.toFixed(6)}¢
+</td>
                     <td class="p-4 text-slate-500">${relError > 0 ? '+' : ''}${relError.toFixed(3)}%</td>
                 `;
                 resultBody.appendChild(row);
