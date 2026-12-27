@@ -140,14 +140,14 @@
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td class="p-4 font-medium text-slate-900">${val}:${root} (${ratio.toFixed(4)})</td>
-                    <td class="p-4 text-slate-600">${jiCents.toFixed(2)}¢</td>
+                    <td class="p-4 font-medium text-slate-900">${val}:${root} (${ratio.toFixed(6)})</td>
+                    <td class="p-4 text-slate-600">${jiCents.toFixed(6)}¢</td>
                     <td class="p-4 font-bold text-blue-700">${roundedStepCount}</td>
-                    <td class="p-4 text-slate-600">${etCents.toFixed(2)}¢</td>
-                    <td class="p-4 ${Math.abs(absError) > 15 ? 'text-orange-600' : 'text-green-600'}">
-                        ${absError > 0 ? '+' : ''}${absError.toFixed(2)}¢
+                    <td class="p-4 text-slate-600">${etCents.toFixed(6)}¢</td>
+                    <td class="p-4 ${Math.abs(relError) > 25 ? 'text-orange-600' : 'text-green-600'}">
+                        ${absError > 0 ? '+' : ''}${absError.toFixed(6)}¢
                     </td>
-                    <td class="p-4 text-slate-500">${relError > 0 ? '+' : ''}${relError.toFixed(1)}%</td>
+                    <td class="p-4 text-slate-500">${relError > 0 ? '+' : ''}${relError.toFixed(3)}%</td>
                 `;
                 resultBody.appendChild(row);
             });
