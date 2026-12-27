@@ -77,10 +77,13 @@
         </div>
 
         <div class="bg-cardbg border border-slate-800 rounded-2xl p-5 shadow-xl">
-            <h3 class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-2 flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Multi-Part Synthesis & Resolution Log
-            </h3>
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-semibold tracking-wider text-slate-400 uppercase flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Multi-Part Synthesis & Resolution Log
+                </h3>
+                <span id="audioStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Audio Engine: Standby</span>
+            </div>
             <div id="analysisLog" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 h-28 overflow-y-auto space-y-1">
                 <span class="text-slate-500">System ready. Add up to 256 parts, configure individual tunings & timbres, and press Play...</span>
             </div>
@@ -95,16 +98,155 @@
         let audioCtx = null;
         let silentGainNode = null;
         let silentOscillator = null;
+        let backgroundAudioEl = null;
+        let keepAliveInterval = null;
+        let wakeLock = null;
         let isPlaying = false;
         let activeTimeouts = [];
         let activeSources = [];
 
+        /**
+         * Creates an in-memory silent WAV data URI for HTML5 <audio> background session persistence.
+         * Mobile OSes (iOS/Android) suspend Web Audio API on app switch unless an active HTML5 media
+         * element and MediaSession are registered as playing audio.
+         */
+        function createSilentWavDataUri() {
+            const sampleRate = 8000;
+            const numSamples = sampleRate; // 1 second loop
+            const buffer = new ArrayBuffer(44 + numSamples);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate, true);
+            view.setUint16(32, 1, true);
+            view.setUint16(34, 8, true); // 8-bit
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples, true);
+
+            // 128 is silence in unsigned 8-bit PCM
+            for (let i = 0; i < numSamples; i++) {
+                view.setUint8(44 + i, 128);
+            }
+
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+
+        /**
+         * Initializes and maintains the background audio session so the OS does not suspend
+         * the Web Audio graph when switching to other apps or locking the screen.
+         */
+        function ensureBackgroundAudioSession() {
+            try {
+                if (!backgroundAudioEl) {
+                    backgroundAudioEl = document.createElement('audio');
+                    backgroundAudioEl.src = createSilentWavDataUri();
+                    backgroundAudioEl.loop = true;
+                    backgroundAudioEl.setAttribute('playsinline', '');
+                    backgroundAudioEl.setAttribute('webkit-playsinline', '');
+                    backgroundAudioEl.volume = 0.01;
+                    document.body.appendChild(backgroundAudioEl);
+                }
+
+                if (backgroundAudioEl.paused) {
+                    const playPromise = backgroundAudioEl.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {
+                            // Will succeed on next user interaction if blocked initially
+                        });
+                    }
+                }
+
+                // Register Media Session API so OS treats this tab as an active background media player
+                if ('mediaSession' in navigator) {
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: 'Xenharmonic Multi-Part Sequencer',
+                        artist: 'Microtonal Web Audio Engine',
+                        album: 'Live Synthesis'
+                    });
+                    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+                    navigator.mediaSession.setActionHandler('play', () => {
+                        resumeAudioContext();
+                        if (!isPlaying) startPlayback();
+                    });
+                    navigator.mediaSession.setActionHandler('pause', () => {
+                        if (isPlaying) stopPlayback();
+                    });
+                    navigator.mediaSession.setActionHandler('stop', () => {
+                        if (isPlaying) stopPlayback();
+                    });
+                }
+            } catch (e) {
+                console.warn("Background audio session setup note:", e);
+            }
+        }
+
+        /**
+         * Requests a Screen Wake Lock when supported to help prevent device sleep during playback.
+         */
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator && !wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                    });
+                }
+            } catch (e) {
+                // Wake lock may be denied in low battery or background states; ignore gracefully
+            }
+        }
+
+        function updateAudioStatusUI() {
+            const badge = document.getElementById('audioStatusBadge');
+            if (!badge || !audioCtx) return;
+            const state = audioCtx.state;
+            if (state === 'running') {
+                badge.textContent = 'Audio Engine: Active (Background Lock Enabled)';
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            } else {
+                badge.textContent = `Audio Engine: ${state}`;
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            }
+        }
+
+        function resumeAudioContext() {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                audioCtx.resume().then(updateAudioStatusUI).catch(() => {});
+            }
+            ensureBackgroundAudioSession();
+        }
+
         function getAudioContext() {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioContextClass();
-                
-                // Establish a silent audio stream loop to prevent browser throttling / tab suspension
+                audioCtx = new AudioContextClass({ latencyHint: 'playback' });
+
+                // Listen for OS-level audio interruptions (e.g., phone calls, switching apps)
+                audioCtx.onstatechange = () => {
+                    updateAudioStatusUI();
+                    if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                };
+
+                // Establish a silent Web Audio oscillator stream to prevent context auto-suspension
                 try {
                     silentGainNode = audioCtx.createGain();
                     silentGainNode.gain.value = 0.00001; // virtually silent
@@ -114,13 +256,25 @@
                     silentOscillator.connect(silentGainNode);
                     silentGainNode.connect(audioCtx.destination);
                     silentOscillator.start();
-                } catch(e) {
+                } catch (e) {
                     console.warn("Silent keepalive stream initialization note:", e);
                 }
+
+                // Periodic watchdog to immediately recover if an OS suspends the context during app switch
+                if (!keepAliveInterval) {
+                    keepAliveInterval = setInterval(() => {
+                        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+                            audioCtx.resume().then(updateAudioStatusUI).catch(() => {});
+                        }
+                        if (backgroundAudioEl && backgroundAudioEl.paused && audioCtx && audioCtx.state === 'running') {
+                            backgroundAudioEl.play().catch(() => {});
+                        }
+                    }, 500);
+                }
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+
+            resumeAudioContext();
+            updateAudioStatusUI();
             return audioCtx;
         }
 
@@ -300,7 +454,7 @@
             "F#", "C#", "G#", "D#", "A#", "E#", "B#",
             "Fx", "Cx", "Gx", "Dx", "Ax", "Ex", "Bx"
         ];
-        const cFifthsIndex = 15; // C is index 15 in fifthsOrder
+        const cFifthsIndex = 15;
 
         let parts = [
             {
@@ -438,7 +592,6 @@
             token = token.trim();
             if (!token) return { isRest: true, absoluteStep: 0 };
             if (/^-?\d+(\.\d+)?$/.test(token)) {
-                // Pure step offset relative to C4 = 0
                 return { isRest: false, absoluteStep: parseFloat(token) };
             }
 
@@ -474,7 +627,6 @@
             const bName = baseName.toLowerCase();
             const fifthCents = edoSuit.fifthCents || ((fifthOffset / t) * 1200);
 
-            // Strict octave boundary rules at C
             if (bName === 'cb' || bName === 'cbb') {
                 effectiveOctave = statedOctave - 1;
             } else if ((bName === 'c#' || bName === 'c##' || bName === 'cx') && fifthCents < 685.714) {
@@ -485,7 +637,6 @@
                 effectiveOctave = statedOctave + 1;
             }
 
-            // Calculate absolute step number relative to C4 (where C4 = 0 steps)
             const octaveDiff = effectiveOctave - 4;
             const absoluteStep = stepInPeriod + (octaveDiff * t) + signCount;
             return { isRest: false, absoluteStep };
@@ -547,12 +698,11 @@
         const C4_FREQ = 261.6256;
 
         function calculateFrequency(absoluteStep, stepsPerPeriod, baseRatio) {
-            // absoluteStep 0 corresponds precisely to C4 = 261.6256 Hz.
             return C4_FREQ * Math.pow(baseRatio, absoluteStep / stepsPerPeriod);
         }
 
         function updateMasterAnalysis() {
-            let logHtml = `<div class="text-purple-400 font-bold">Active Tracks: ${parts.length} / 64 (C4 Anchor = 261.6256Hz)</div><hr class="border-slate-800 my-1">`;
+            let logHtml = `<div class="text-purple-400 font-bold">Active Tracks: ${parts.length} / 256 (C4 Anchor = 261.6256Hz)</div><hr class="border-slate-800 my-1">`;
             parts.forEach((part, idx) => {
                 const tuning = parseTuning(part.tuning);
                 let edoSuit = { fifthOffset: Math.round(tuning.stepsPerPeriod * Math.log2(1.5)) };
@@ -610,8 +760,14 @@
             document.getElementById('playBtn').classList.add('opacity-50', 'cursor-not-allowed');
 
             const ctx = getAudioContext();
-            if (ctx.state === 'suspended') {
+            if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
                 await ctx.resume();
+            }
+            ensureBackgroundAudioSession();
+            requestWakeLock();
+
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = 'playing';
             }
 
             const masterTempo = parseFloat(document.getElementById('masterTempoInput').value) || 120;
@@ -647,9 +803,19 @@
                 });
             });
 
+            // Use AudioContext clock polling instead of relying solely on setTimeout, which browsers throttle in background apps
+            const startAudioTime = ctx.currentTime;
             await new Promise(resolve => {
-                const timeoutId = setTimeout(resolve, maxDurationSec * 1000);
-                activeTimeouts.push(timeoutId);
+                const checkCompletion = () => {
+                    if (!isPlaying) return resolve();
+                    if (ctx.currentTime - startAudioTime >= maxDurationSec) {
+                        resolve();
+                    } else {
+                        const tid = setTimeout(checkCompletion, 100);
+                        activeTimeouts.push(tid);
+                    }
+                };
+                checkCompletion();
             });
 
             stopPlayback();
@@ -664,6 +830,9 @@
                 try { if (typeof src.stop === 'function') src.stop(); } catch(e){}
             });
             activeSources = [];
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = 'paused';
+            }
         }
 
         async function exportAudioFile() {
@@ -780,20 +949,30 @@
 
         window.onload = () => {
             renderTracks();
-            // Automatically initialize audio context on first user gesture or window load
+            // Automatically initialize audio context & background session on first user gesture
             const initHandler = () => {
                 getAudioContext();
+                ensureBackgroundAudioSession();
                 window.removeEventListener('click', initHandler);
                 window.removeEventListener('keydown', initHandler);
+                window.removeEventListener('touchstart', initHandler);
             };
             window.addEventListener('click', initHandler);
             window.addEventListener('keydown', initHandler);
+            window.addEventListener('touchstart', initHandler);
 
+            // Immediately resume AudioContext on both hiding (app switch) and showing (app return)
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume();
+                resumeAudioContext();
+                if (!document.hidden && isPlaying) {
+                    requestWakeLock();
                 }
             });
+
+            window.addEventListener('blur', resumeAudioContext);
+            window.addEventListener('focus', resumeAudioContext);
+            window.addEventListener('pagehide', resumeAudioContext);
+            window.addEventListener('pageshow', resumeAudioContext);
         };
     </script>
 
