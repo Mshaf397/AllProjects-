@@ -142,6 +142,7 @@
   const err = Math.abs(relError);
 
   if (Number.isNaN(err)) return 'text-slate-400';
+  if (err <= 1) return 'text-green-800';
   if (err <= 5) return 'text-green-600';
   if (err <= 10) return 'text-lime-600';
   if (err <= 15) return 'text-amber-500';
