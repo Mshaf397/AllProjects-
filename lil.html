@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lower Interval Limit & Partial-Collision Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbar & slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(56, 189, 248, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Main App Wrapper -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-medium mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+          Psychoacoustic Register &amp; Partial Analyzer
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          Lower Interval Limit Calculator
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Evaluate critical-band roughness, beating frequencies, virtual fundamentals, and colliding harmonic pairs for any ratio or cents value.
+        </p>
+      </div>
+
+      <!-- Audio Audition Control -->
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <button
+          id="auditionBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-semibold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer"
+        >
+          <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="stopIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+          <span id="auditionLabel">Audition Dyad</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / Alert Banner (replaces any browser alert) -->
+    <div id="statusToast" class="hidden rounded-xl px-4 py-3 text-sm border transition-all"></div>
+
+    <!-- Top Controls Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Interval Input Card -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">1. Interval Definition</h2>
+          <!-- Mode Toggle -->
+          <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+            <button
+              id="modeRatioBtn"
+              type="button"
+              class="px-3 py-1 rounded-md text-xs font-semibold bg-sky-500 text-slate-950 transition cursor-pointer"
+            >
+              Ratio (p:q)
+            </button>
+            <button
+              id="modeCentsBtn"
+              type="button"
+              class="px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer"
+            >
+              Cents
+            </button>
+          </div>
+        </div>
+
+        <!-- Ratio Input Panel -->
+        <div id="ratioInputPanel" class="space-y-3">
+          <div class="grid grid-cols-11 items-center gap-2">
+            <div class="col-span-5">
+              <label for="numInput" class="block text-xs text-slate-400 mb-1">Upper (p)</label>
+              <input
+                id="numInput"
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                value="7"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 font-mono text-lg font-semibold text-white"
+              />
+            </div>
+            <div class="col-span-1 text-center font-mono text-xl font-bold text-slate-500 pt-5">:</div>
+            <div class="col-span-5">
+              <label for="denInput" class="block text-xs text-slate-400 mb-1">Lower (q)</label>
+              <input
+                id="denInput"
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                value="6"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 font-mono text-lg font-semibold text-white"
+              />
+            </div>
+          </div>
+          <p id="reducedRatioNote" class="text-xs text-slate-400 font-mono">
+            Reduced ratio: <span class="text-sky-400 font-semibold">7:6</span> · 266.87 ¢
+          </p>
+        </div>
+
+        <!-- Cents Input Panel -->
+        <div id="centsInputPanel" class="hidden space-y-3">
+          <div>
+            <label for="centsInput" class="block text-xs text-slate-400 mb-1">Interval Size in Cents (1200 ¢ = 2:1)</label>
+            <input
+              id="centsInput"
+              type="number"
+              min="1"
+              max="3600"
+              step="0.01"
+              value="266.87"
+              class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 font-mono text-lg font-semibold text-white"
+            />
+          </div>
+          <p id="centsRatioNote" class="text-xs text-slate-400 font-mono">
+            Decimal ratio: <span class="text-sky-400 font-semibold">1.16667</span> · Nearest simple ratio: <span class="text-emerald-400">7:6</span>
+          </p>
+        </div>
+
+        <!-- Quick Presets -->
+        <div>
+          <span class="block text-xs text-slate-400 mb-2">Quick Presets</span>
+          <div class="flex flex-wrap gap-1.5" id="presetContainer">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Timbre & Roughness Threshold Card -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300">2. Timbre Weighting &amp; Roughness Ceiling</h2>
+
+        <!-- Timbre Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5" id="timbreSelector">
+          <button
+            type="button"
+            data-timbre="sine"
+            class="timbre-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-white">Pure Sine</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">1st partial only; no upper collisions.</div>
+          </button>
+
+          <button
+            type="button"
+            data-timbre="triangle"
+            class="timbre-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-white">Triangle (1/n²)</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Odd harmonics, steep rolloff.</div>
+          </button>
+
+          <button
+            type="button"
+            data-timbre="sawtooth"
+            class="timbre-btn text-left p-3 rounded-xl border border-sky-500 bg-sky-500/10 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-sky-300">Sawtooth (1/n)</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">All integer harmonics 1..12.</div>
+          </button>
+
+          <button
+            type="button"
+            data-timbre="custom"
+            class="timbre-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-white">Custom Spectrum</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Unlimited harmonic / inharmonic list.</div>
+          </button>
+        </div>
+
+        <!-- Custom Overtones Editor Panel -->
+        <div id="customOvertonesPanel" class="hidden bg-slate-950/90 border border-sky-500/30 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <label for="customOvertonesInput" class="block text-xs font-semibold text-sky-300">
+                Custom Overtones List (Unlimited Partials)
+              </label>
+              <p class="text-[11px] text-slate-400">
+                Enter comma/space/newline-separated multipliers (<span class="font-mono text-slate-300">1, 2, 2.9966</span>) or cents (<span class="font-mono text-slate-300">1200c, 1900¢</span>). Optional amplitude via <span class="font-mono text-slate-300">@amp</span> (e.g. <span class="font-mono text-slate-300">2.9966@0.5</span>).
+              </p>
+            </div>
+            <span id="customCountBadge" class="self-start sm:self-center text-[11px] font-mono px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/20 whitespace-nowrap">
+              7 partials active
+            </span>
+          </div>
+
+          <textarea
+            id="customOvertonesInput"
+            rows="2"
+            placeholder="e.g. 1, 2, 2.9966, 4, 4.9943, 5.9932, 7.0195 or 0c, 1200c, 1900c, 2400c, 2800c"
+            class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-lg px-3 py-2 font-mono text-xs text-white leading-relaxed"
+          >1, 2, 2.9966, 4, 4.9943, 5.9932, 7.0195</textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-slate-500 mr-1">Spectra:</span>
+              <button type="button" data-spectrum="edo12" class="spectrum-preset-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                12-EDO Partials
+              </button>
+              <button type="button" data-spectrum="cents" class="spectrum-preset-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                Cents Stack (0c..3100c)
+              </button>
+              <button type="button" data-spectrum="bell" class="spectrum-preset-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                Chime / Bell
+              </button>
+              <button type="button" data-spectrum="stretched" class="spectrum-preset-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                Stretched Strings (2.015ⁿ)
+              </button>
+              <button type="button" data-spectrum="bp" class="spectrum-preset-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 cursor-pointer">
+                Bohlen-Pierce Odd
+              </button>
+            </div>
+            <span id="customParseStatus" class="text-[11px] font-mono text-emerald-400">Parsed OK</span>
+          </div>
+        </div>
+
+        <!-- Sliders: Roughness Floor & Test Bass Pitch -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-400 font-medium">Min Partial Gap (Δf floor)</span>
+              <span id="dfFloorVal" class="font-mono font-semibold text-sky-400">25 Hz</span>
+            </div>
+            <input id="dfFloorSlider" type="range" min="12" max="45" step="1" value="25" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>12 Hz (Gritty)</span>
+              <span>25 Hz (Balanced)</span>
+              <span>45 Hz (Ultra-clean)</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-400 font-medium">Test Lower Note (f₁)</span>
+              <span id="testFreqVal" class="font-mono font-semibold text-emerald-400">196.0 Hz (G3)</span>
+            </div>
+            <input id="testFreqSlider" type="range" min="36" max="84" step="0.25" value="55" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>C2 (65 Hz)</span>
+              <span>C3 (131 Hz)</span>
+              <span>C4 (262 Hz)</span>
+              <span>C6 (1047 Hz)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Output KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Recommended LIL -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-900/70 border border-sky-500/30 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-sky-400 uppercase tracking-wider">Recommended LIL (f₁)</span>
+          <span id="lilTimbreTag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">SAW</span>
+        </div>
+        <div id="lilPrimaryDisplay" class="text-2xl sm:text-3xl font-bold font-mono text-white mt-2">
+          150.0 Hz
+        </div>
+        <div id="lilNoteDisplay" class="text-sm font-medium text-sky-300 mt-0.5">
+          D3 + 42¢
+        </div>
+        <p id="lilFormulaNote" class="text-xs text-slate-400 mt-2">
+          Governed by partial pair (7·f₁ vs 6·f₂)
+        </p>
+      </div>
+
+      <!-- Pure Sine vs Rich Comparison -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Timbre Range Spread</span>
+        <div class="mt-2.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400">Pure Sine Floor:</span>
+            <span id="sineLilVal" class="font-mono font-semibold text-emerald-400">108.0 Hz (A2)</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400">Sawtooth Floor:</span>
+            <span id="sawLilVal" class="font-mono font-semibold text-rose-400">150.0 Hz (D3)</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400">Custom Spectrum:</span>
+            <span id="customLilVal" class="font-mono font-semibold text-sky-300">150.0 Hz (D3)</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2.5">
+          At Δf floor = <span id="floorEcho">25</span> Hz
+        </p>
+      </div>
+
+      <!-- Test Note Roughness Verdict -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">At Test Pitch f₁</span>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span id="verdictBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            CLEAR / FUSED
+          </span>
+        </div>
+        <div id="tightestGapAtTest" class="text-sm font-mono text-white mt-2">
+          Tightest Δf: 32.67 Hz
+        </div>
+        <p id="erbRatioNote" class="text-xs text-slate-400 mt-1">
+          ERB ratio: 0.71× critical bandwidth
+        </p>
+      </div>
+
+      <!-- Virtual Fundamental & Difference Tone -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Virtual Root &amp; Beat</span>
+        <div id="virtualRootDisplay" class="text-xl font-bold font-mono text-white mt-2">
+          32.7 Hz (C1)
+        </div>
+        <div id="diffToneDisplay" class="text-xs font-mono text-slate-300 mt-1">
+          f₂ − f₁ = 32.7 Hz
+        </div>
+        <p id="harmonicPosDisplay" class="text-xs text-slate-400 mt-1.5">
+          Partials 6 &amp; 7 of virtual f₀
+        </p>
+      </div>
+    </section>
+
+    <!-- Visualization & Colliding Partial Pairs Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Register Roughness Curve Canvas -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Register Roughness &amp; Clarity Curve (C2 – C5)</h3>
+            <p class="text-xs text-slate-400">Plomp–Levelt weighted critical-band roughness across lower note f₁</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono">
+            <span class="inline-flex items-center gap-1 text-sky-400"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> Selected Timbre</span>
+            <span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Test f₁</span>
+          </div>
+        </div>
+        <div class="relative w-full h-64 bg-slate-950/90 border border-slate-800/80 rounded-xl overflow-hidden">
+          <canvas id="roughnessCanvas" class="w-full h-full block"></canvas>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-slate-400">
+          <span>Shaded red zone = Peak Plomp–Levelt roughness (0.15–0.45 ERB)</span>
+          <button
+            id="snapToLilBtn"
+            type="button"
+            class="text-sky-400 hover:text-sky-300 font-medium underline underline-offset-2 cursor-pointer"
+          >
+            Snap test pitch to Recommended LIL →
+          </button>
+        </div>
+      </div>
+
+      <!-- Colliding Partial Pairs Table -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Closest Partial Pairs (a·f₁ vs b·f₂)</h3>
+            <p class="text-xs text-slate-400">Ranked by beating &amp; perceptual roughness weight</p>
+          </div>
+          <span id="maxHarmonicTag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+            Up to 12th partial
+          </span>
+        </div>
+
+        <div class="overflow-x-auto -mx-2 px-2 flex-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-2 pr-2">Partial Pair</th>
+                <th class="py-2 px-2">Freqs @ f₁</th>
+                <th class="py-2 px-2">Beat Δf</th>
+                <th class="py-2 pl-2 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="partialTableBody" class="divide-y divide-slate-800/60 text-xs font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * Lower Interval Limit & Partial-Collision Calculator
+     * Supports arbitrary harmonic and inharmonic custom overtone lists (ratios, decimals, cents),
+     * Plomp-Levelt critical-band roughness modeling, and real-time Web Audio synthesis.
+     */
+    (function () {
+      // --- State ---
+      const state = {
+        mode: 'ratio', // 'ratio' | 'cents'
+        p: 7,
+        q: 6,
+        cents: 266.8709,
+        timbre: 'sawtooth', // 'sine' | 'triangle' | 'sawtooth' | 'custom'
+        customRaw: '1, 2, 2.9966, 4, 4.9943, 5.9932, 7.0195',
+        dfFloor: 25,
+        testMidi: 55, // G3 = 196 Hz
+        isPlaying: false,
+      };
+
+      // --- Presets ---
+      const PRESETS = [
+        { label: '3:2', p: 3, q: 2, desc: 'Just Fifth' },
+        { label: '4:3', p: 4, q: 3, desc: 'Just Fourth' },
+        { label: '5:4', p: 5, q: 4, desc: 'Major 3rd' },
+        { label: '6:5', p: 6, q: 5, desc: 'Minor 3rd' },
+        { label: '7:6', p: 7, q: 6, desc: 'Subminor 3rd' },
+        { label: '8:7', p: 8, q: 7, desc: 'Septimal Tone' },
+        { label: '7:4', p: 7, q: 4, desc: 'Harmonic 7th' },
+        { label: '11:7', p: 11, q: 7, desc: 'Acute 5th' },
+        { label: '11:8', p: 11, q: 8, desc: 'Undecimal 4th' },
+        { label: '13:8', p: 13, q: 8, desc: 'Neutral 6th' },
+      ];
+
+      const SPECTRUM_PRESETS = {
+        edo12: '1, 2, 2.9966, 4, 4.9943, 5.9932, 7.0195, 8',
+        cents: '0c, 1200c, 1900c, 2400c, 2800c, 3100c',
+        bell: '1@1.0, 2@0.7, 2.41@0.6, 3@0.5, 4@0.45, 5.4@0.35, 6.75@0.25',
+        stretched: '1, 2.015, 3.045, 4.09, 5.15, 6.22, 7.31, 8.41',
+        bp: '1, 3, 5, 7, 9, 11, 13',
+      };
+
+      // --- DOM Elements ---
+      const els = {
+        modeRatioBtn: document.getElementById('modeRatioBtn'),
+        modeCentsBtn: document.getElementById('modeCentsBtn'),
+        ratioInputPanel: document.getElementById('ratioInputPanel'),
+        centsInputPanel: document.getElementById('centsInputPanel'),
+        numInput: document.getElementById('numInput'),
+        denInput: document.getElementById('denInput'),
+        centsInput: document.getElementById('centsInput'),
+        reducedRatioNote: document.getElementById('reducedRatioNote'),
+        centsRatioNote: document.getElementById('centsRatioNote'),
+        presetContainer: document.getElementById('presetContainer'),
+        timbreBtns: document.querySelectorAll('.timbre-btn'),
+        customOvertonesPanel: document.getElementById('customOvertonesPanel'),
+        customOvertonesInput: document.getElementById('customOvertonesInput'),
+        customCountBadge: document.getElementById('customCountBadge'),
+        customParseStatus: document.getElementById('customParseStatus'),
+        spectrumPresetBtns: document.querySelectorAll('.spectrum-preset-btn'),
+        dfFloorSlider: document.getElementById('dfFloorSlider'),
+        dfFloorVal: document.getElementById('dfFloorVal'),
+        testFreqSlider: document.getElementById('testFreqSlider'),
+        testFreqVal: document.getElementById('testFreqVal'),
+        lilTimbreTag: document.getElementById('lilTimbreTag'),
+        lilPrimaryDisplay: document.getElementById('lilPrimaryDisplay'),
+        lilNoteDisplay: document.getElementById('lilNoteDisplay'),
+        lilFormulaNote: document.getElementById('lilFormulaNote'),
+        sineLilVal: document.getElementById('sineLilVal'),
+        sawLilVal: document.getElementById('sawLilVal'),
+        customLilVal: document.getElementById('customLilVal'),
+        floorEcho: document.getElementById('floorEcho'),
+        verdictBadge: document.getElementById('verdictBadge'),
+        tightestGapAtTest: document.getElementById('tightestGapAtTest'),
+        erbRatioNote: document.getElementById('erbRatioNote'),
+        virtualRootDisplay: document.getElementById('virtualRootDisplay'),
+        diffToneDisplay: document.getElementById('diffToneDisplay'),
+        harmonicPosDisplay: document.getElementById('harmonicPosDisplay'),
+        roughnessCanvas: document.getElementById('roughnessCanvas'),
+        partialTableBody: document.getElementById('partialTableBody'),
+        maxHarmonicTag: document.getElementById('maxHarmonicTag'),
+        snapToLilBtn: document.getElementById('snapToLilBtn'),
+        auditionBtn: document.getElementById('auditionBtn'),
+        playIcon: document.getElementById('playIcon'),
+        stopIcon: document.getElementById('stopIcon'),
+        auditionLabel: document.getElementById('auditionLabel'),
+        statusToast: document.getElementById('statusToast'),
+      };
+
+      // --- Math & Psychoacoustic Helpers ---
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function freqToMidi(freq) {
+        return 69 + 12 * Math.log2(freq / 440);
+      }
+
+      function freqToNoteName(freq) {
+        if (!isFinite(freq) || freq <= 0) return '—';
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const exactMidi = freqToMidi(freq);
+        const nearestMidi = Math.round(exactMidi);
+        const centsOff = Math.round((exactMidi - nearestMidi) * 100);
+        const noteIndex = ((nearestMidi % 12) + 12) % 12;
+        const octave = Math.floor(nearestMidi / 12) - 1;
+        const sign = centsOff > 0 ? '+' : '';
+        const centsStr = centsOff === 0 ? '' : ` ${sign}${centsOff}¢`;
+        return `${NOTE_NAMES[noteIndex]}${octave}${centsStr}`;
+      }
+
+      function formatPartialLabel(n) {
+        if (Math.abs(n - Math.round(n)) < 1e-6) {
+          return String(Math.round(n));
+        }
+        return Number(n.toFixed(4)).toString();
+      }
+
+      /**
+       * Equivalent Rectangular Bandwidth (Glasberg & Moore 1990) in Hz
+       */
+      function erbHz(f) {
+        return 24.7 * (0.00437 * f + 1);
+      }
+
+      /**
+       * Plomp-Levelt / Sethares roughness curve for two sine partials
+       */
+      function pairRoughness(f1, f2, a1, a2) {
+        const fMin = Math.min(f1, f2);
+        const df = Math.abs(f2 - f1);
+        if (df < 0.05) return 0;
+        const s = 0.24 / (0.021 * fMin + 19);
+        const x = s * df;
+        const raw = Math.exp(-3.5 * x) - Math.exp(-5.75 * x);
+        const norm = Math.max(0, raw / 0.1795);
+        return Math.pow(a1 * a2, 0.8) * norm;
+      }
+
+      /**
+       * Find best rational approximation using continued fractions (max denominator 32)
+       */
+      function approximateRatio(decimalRatio, maxDen = 32) {
+        let bestP = 1;
+        let bestQ = 1;
+        let bestErr = Math.abs(decimalRatio - 1);
+        for (let q = 1; q <= maxDen; q++) {
+          const p = Math.round(decimalRatio * q);
+          if (p < 1) continue;
+          const err = Math.abs(decimalRatio - p / q);
+          if (err < bestErr - 1e-9) {
+            bestErr = err;
+            bestP = p;
+            bestQ = q;
+          }
+        }
+        const d = gcd(bestP, bestQ);
+        return { p: bestP / d, q: bestQ / d, centsError: 1200 * Math.log2(decimalRatio / (bestP / d / (bestQ / d))) };
+      }
+
+      /**
+       * Parse unlimited custom overtone tokens:
+       * Supports whole numbers ("3"), decimals ("2.9966"), ratio slashes ("3/2"),
+       * cents ("1900c", "1900¢", "1900 cents"), and optional amplitude ("@0.5").
+       */
+      function parseCustomOvertones(rawText) {
+        const tokens = rawText
+          .split(/[,;\n\r\t]+|\s+(?=[0-9.+\-])/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const parsed = [];
+        let invalidCount = 0;
+
+        for (const token of tokens) {
+          // Split optional @amp suffix
+          const [pitchPartRaw, ampPartRaw] = token.split('@').map((s) => s.trim());
+          let customAmp = null;
+          if (ampPartRaw !== undefined && ampPartRaw !== '') {
+            const parsedAmp = Number(ampPartRaw);
+            if (isFinite(parsedAmp) && parsedAmp > 0) {
+              customAmp = Math.min(2.0, parsedAmp);
+            }
+          }
+
+          // Check for cents notation (e.g. "1900c", "1900¢", "1900 cents")
+          const centsMatch = pitchPartRaw.match(/^([+-]?\d+(?:\.\d+)?)\s*(?:c|¢|cents?)$/i);
+          if (centsMatch) {
+            const cVal = Number(centsMatch[1]);
+            if (isFinite(cVal) && cVal >= -4800 && cVal <= 9600) {
+              const mult = Math.pow(2, cVal / 1200);
+              parsed.push({
+                n: mult,
+                amp: customAmp !== null ? customAmp : 1 / Math.max(1, mult),
+                sourceLabel: `${cVal}¢`,
+                isCents: true,
+              });
+              continue;
+            }
+          }
+
+          // Check for explicit fraction (e.g. "3/2")
+          const fracMatch = pitchPartRaw.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+          if (fracMatch) {
+            const num = Number(fracMatch[1]);
+            const den = Number(fracMatch[2]);
+            if (isFinite(num) && isFinite(den) && num > 0 && den > 0) {
+              const mult = num / den;
+              parsed.push({
+                n: mult,
+                amp: customAmp !== null ? customAmp : 1 / Math.max(1, mult),
+                sourceLabel: `${num}/${den}`,
+                isCents: false,
+              });
+              continue;
+            }
+          }
+
+          // Check for integer or decimal multiplier (e.g. "1", "2.9966")
+          const numVal = Number(pitchPartRaw);
+          if (isFinite(numVal) && numVal > 0 && numVal <= 256) {
+            parsed.push({
+              n: numVal,
+              amp: customAmp !== null ? customAmp : 1 / Math.max(1, numVal),
+              sourceLabel: formatPartialLabel(numVal),
+              isCents: false,
+            });
+            continue;
+          }
+
+          invalidCount++;
+        }
+
+        // Fallback if empty
+        if (parsed.length === 0) {
+          return {
+            harmonics: [{ n: 1, amp: 1.0, sourceLabel: '1' }],
+            invalidCount,
+            isEmptyFallback: true,
+          };
+        }
+
+        // Deduplicate near-identical ratios (within 1e-6) keeping max amp, then sort ascending
+        parsed.sort((a, b) => a.n - b.n);
+        const unique = [];
+        for (const item of parsed) {
+          const prev = unique[unique.length - 1];
+          if (prev && Math.abs(prev.n - item.n) < 1e-6) {
+            prev.amp = Math.max(prev.amp, item.amp);
+          } else {
+            unique.push(item);
+          }
+        }
+
+        return {
+          harmonics: unique,
+          invalidCount,
+          isEmptyFallback: false,
+        };
+      }
+
+      /**
+       * Harmonic amplitude profile for a given timbre
+       */
+      function getHarmonics(timbre) {
+        if (timbre === 'sine') {
+          return [{ n: 1, amp: 1.0, sourceLabel: '1' }];
+        }
+        if (timbre === 'triangle') {
+          const list = [];
+          for (let n = 1; n <= 11; n += 2) {
+            list.push({ n, amp: 1 / (n * n), sourceLabel: String(n) });
+          }
+          return list;
+        }
+        if (timbre === 'custom') {
+          return parseCustomOvertones(state.customRaw).harmonics;
+        }
+        // sawtooth
+        const list = [];
+        for (let n = 1; n <= 12; n++) {
+          list.push({ n, amp: 1 / n, sourceLabel: String(n) });
+        }
+        return list;
+      }
+
+      /**
+       * Compute active interval ratio, cents, reduced integers, and partial collision table
+       */
+      function analyzeInterval() {
+        let ratio = 1;
+        let cents = 0;
+        let isExactRational = false;
+        let redP = 1;
+        let redQ = 1;
+
+        if (state.mode === 'ratio') {
+          const rawP = Math.max(1, Math.floor(Number(state.p) || 1));
+          const rawQ = Math.max(1, Math.floor(Number(state.q) || 1));
+          const high = Math.max(rawP, rawQ);
+          const low = Math.min(rawP, rawQ);
+          const d = gcd(high, low);
+          redP = high / d;
+          redQ = low / d;
+          ratio = redP / redQ;
+          cents = 1200 * Math.log2(ratio);
+          isExactRational = true;
+        } else {
+          cents = Math.max(1, Math.min(3600, Number(state.cents) || 1));
+          ratio = Math.pow(2, cents / 1200);
+          const approx = approximateRatio(ratio, 24);
+          redP = approx.p;
+          redQ = approx.q;
+          isExactRational = Math.abs(approx.centsError) < 0.05;
+        }
+
+        const f1Test = midiToFreq(state.testMidi);
+        const f2Test = f1Test * ratio;
+
+        // Calculate LIL for any timbre preset
+        function computeLilForTimbre(timbreType) {
+          const harms = getHarmonics(timbreType);
+
+          if (timbreType === 'sine') {
+            if (ratio <= 1.0001) {
+              return { freq: 20, governingPair: 'Unison (1:1)', multiplier: 1 };
+            }
+            const gapFactor = Math.abs(ratio - 1);
+            const freq = state.dfFloor / gapFactor;
+            return {
+              freq,
+              governingPair: `Fundamentals (1·f₁ vs 1·f₂)`,
+              multiplier: gapFactor,
+            };
+          }
+
+          // Inspect significant partial pairs (amp product >= 0.012)
+          let smallestEffectiveFactor = Infinity;
+          let governingPair = '1·f₁ vs 1·f₂';
+
+          for (const h1 of harms) {
+            for (const h2 of harms) {
+              const weight = h1.amp * h2.amp;
+              if (weight < 0.012) continue;
+              const factor = Math.abs(h2.n * ratio - h1.n);
+              if (factor < 1e-6) continue; // Exact unison lock
+              if (factor < smallestEffectiveFactor) {
+                smallestEffectiveFactor = factor;
+                governingPair = `${formatPartialLabel(h1.n)}·f₁ vs ${formatPartialLabel(h2.n)}·f₂`;
+              }
+            }
+          }
+
+          if (!isFinite(smallestEffectiveFactor)) {
+            smallestEffectiveFactor = Math.max(0.001, Math.abs(ratio - 1));
+          }
+
+          const freq = state.dfFloor / smallestEffectiveFactor;
+          return { freq, governingPair, multiplier: smallestEffectiveFactor };
+        }
+
+        const sineLil = computeLilForTimbre('sine');
+        const triLil = computeLilForTimbre('triangle');
+        const sawLil = computeLilForTimbre('sawtooth');
+        const customLil = computeLilForTimbre('custom');
+
+        const activeLil =
+          state.timbre === 'sine'
+            ? sineLil
+            : state.timbre === 'triangle'
+            ? triLil
+            : state.timbre === 'custom'
+            ? customLil
+            : sawLil;
+
+        // Build full list of partial pairs for current timbre at f1Test
+        const activeHarms = getHarmonics(state.timbre);
+        const pairs = [];
+        for (const h1 of activeHarms) {
+          for (const h2 of activeHarms) {
+            const fa = h1.n * f1Test;
+            const fb = h2.n * f2Test;
+            const df = Math.abs(fb - fa);
+            const factor = Math.abs(h2.n * ratio - h1.n);
+            const weight = h1.amp * h2.amp;
+            const rough = pairRoughness(fa, fb, h1.amp, h2.amp);
+            const meanF = 0.5 * (fa + fb);
+            const erbFrac = df / erbHz(meanF);
+            pairs.push({
+              a: h1.n,
+              b: h2.n,
+              aLabel: formatPartialLabel(h1.n),
+              bLabel: formatPartialLabel(h2.n),
+              fa,
+              fb,
+              df,
+              factor,
+              weight,
+              rough,
+              erbFrac,
+              isUnison: factor < 1e-5,
+            });
+          }
+        }
+
+        // Sort by perceptual relevance: roughness desc, then smallest beat df
+        pairs.sort((x, y) => {
+          if (Math.abs(y.rough - x.rough) > 0.015) return y.rough - x.rough;
+          return x.df - y.df;
+        });
+
+        const totalRoughness = pairs.reduce((acc, item) => acc + item.rough, 0);
+
+        const nonUnisonSig = pairs.filter((p) => !p.isUnison && p.weight >= 0.012);
+        nonUnisonSig.sort((x, y) => x.df - y.df);
+        const tightest = nonUnisonSig[0] || pairs[0];
+
+        const virtualRootHz = f1Test / redQ;
+
+        return {
+          ratio,
+          cents,
+          isExactRational,
+          redP,
+          redQ,
+          f1Test,
+          f2Test,
+          sineLil,
+          triLil,
+          sawLil,
+          customLil,
+          activeLil,
+          activeHarms,
+          pairs,
+          tightest,
+          totalRoughness,
+          virtualRootHz,
+        };
+      }
+
+      // --- UI Rendering ---
+      function renderPresets() {
+        els.presetContainer.innerHTML = '';
+        PRESETS.forEach((preset) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected =
+            state.mode === 'ratio' &&
+            Number(state.p) === preset.p &&
+            Number(state.q) === preset.q;
+          btn.className = isSelected
+            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-slate-950 transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition cursor-pointer';
+          btn.textContent = preset.label;
+          btn.title = preset.desc;
+          btn.addEventListener('click', () => {
+            setMode('ratio');
+            state.p = preset.p;
+            state.q = preset.q;
+            els.numInput.value = preset.p;
+            els.denInput.value = preset.q;
+            updateAll();
+          });
+          els.presetContainer.appendChild(btn);
+        });
+      }
+
+      function setMode(newMode) {
+        state.mode = newMode;
+        if (newMode === 'ratio') {
+          els.modeRatioBtn.className =
+            'px-3 py-1 rounded-md text-xs font-semibold bg-sky-500 text-slate-950 transition cursor-pointer';
+          els.modeCentsBtn.className =
+            'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          els.ratioInputPanel.classList.remove('hidden');
+          els.centsInputPanel.classList.add('hidden');
+        } else {
+          els.modeCentsBtn.className =
+            'px-3 py-1 rounded-md text-xs font-semibold bg-sky-500 text-slate-950 transition cursor-pointer';
+          els.modeRatioBtn.className =
+            'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+          els.centsInputPanel.classList.remove('hidden');
+          els.ratioInputPanel.classList.add('hidden');
+        }
+      }
+
+      function updateTimbreButtons() {
+        els.timbreBtns.forEach((btn) => {
+          const t = btn.getAttribute('data-timbre');
+          const titleEl = btn.querySelector('div:first-child');
+          if (t === state.timbre) {
+            btn.className =
+              'timbre-btn text-left p-3 rounded-xl border border-sky-500 bg-sky-500/10 transition cursor-pointer';
+            titleEl.className = 'text-xs font-bold text-sky-300';
+          } else {
+            btn.className =
+              'timbre-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 transition cursor-pointer';
+            titleEl.className = 'text-xs font-bold text-white';
+          }
+        });
+
+        if (state.timbre === 'custom') {
+          els.customOvertonesPanel.classList.remove('hidden');
+        } else {
+          els.customOvertonesPanel.classList.add('hidden');
+        }
+      }
+
+      function drawRoughnessChart(analysis) {
+        const canvas = els.roughnessCanvas;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const pad = { top: 18, right: 18, bottom: 28, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const minMidi = 36;
+        const maxMidi = 72;
+        const harms = analysis.activeHarms;
+
+        const samples = [];
+        let maxR = 0.6;
+        for (let m = minMidi; m <= maxMidi; m += 0.25) {
+          const f1 = midiToFreq(m);
+          const f2 = f1 * analysis.ratio;
+          let rSum = 0;
+          for (const h1 of harms) {
+            for (const h2 of harms) {
+              rSum += pairRoughness(h1.n * f1, h2.n * f2, h1.amp, h2.amp);
+            }
+          }
+          if (rSum > maxR) maxR = rSum;
+          samples.push({ midi: m, f1, rough: rSum });
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+
+        const octaveMarks = [
+          { midi: 36, label: 'C2 (65Hz)' },
+          { midi: 48, label: 'C3 (131Hz)' },
+          { midi: 60, label: 'C4 (262Hz)' },
+          { midi: 72, label: 'C5 (523Hz)' },
+        ];
+        octaveMarks.forEach((mark) => {
+          const x = pad.left + ((mark.midi - minMidi) / (maxMidi - minMidi)) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+          ctx.fillText(mark.label, x, H - 8);
+        });
+
+        ctx.textAlign = 'right';
+        [0, 0.5, 1].forEach((frac) => {
+          const y = pad.top + plotH * (1 - frac);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          const label = frac === 0 ? 'Low' : frac === 0.5 ? 'Med' : 'High';
+          ctx.fillText(label, pad.left - 6, y + 3);
+        });
+
+        const lilMidi = freqToMidi(analysis.activeLil.freq);
+        if (lilMidi >= minMidi && lilMidi <= maxMidi) {
+          const lilX = pad.left + ((lilMidi - minMidi) / (maxMidi - minMidi)) * plotW;
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.09)';
+          ctx.fillRect(pad.left, pad.top, lilX - pad.left, plotH);
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lilX, pad.top);
+          ctx.lineTo(lilX, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.textAlign = lilX > W - 85 ? 'right' : 'left';
+          ctx.fillText(`LIL ${Math.round(analysis.activeLil.freq)}Hz`, lilX + (lilX > W - 85 ? -5 : 5), pad.top + 11);
+        }
+
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+        ctx.beginPath();
+        samples.forEach((pt, idx) => {
+          const x = pad.left + ((pt.midi - minMidi) / (maxMidi - minMidi)) * plotW;
+          const y = pad.top + plotH * (1 - Math.min(1, pt.rough / maxR));
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        const clampedTestMidi = Math.max(minMidi, Math.min(maxMidi, state.testMidi));
+        const testX = pad.left + ((clampedTestMidi - minMidi) / (maxMidi - minMidi)) * plotW;
+        const testY = pad.top + plotH * (1 - Math.min(1, analysis.totalRoughness / maxR));
+
+        ctx.beginPath();
+        ctx.arc(testX, testY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#34d399';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+      }
+
+      function updateAll() {
+        const customParsed = parseCustomOvertones(state.customRaw);
+        const analysis = analyzeInterval();
+
+        // Update Custom Overtones UI feedback
+        const pCount = customParsed.harmonics.length;
+        els.customCountBadge.textContent = `${pCount} partial${pCount === 1 ? '' : 's'} active`;
+        if (customParsed.isEmptyFallback) {
+          els.customParseStatus.textContent = 'Defaulting to 1st partial';
+          els.customParseStatus.className = 'text-[11px] font-mono text-amber-400';
+        } else if (customParsed.invalidCount > 0) {
+          els.customParseStatus.textContent = `Ignored ${customParsed.invalidCount} invalid token(s)`;
+          els.customParseStatus.className = 'text-[11px] font-mono text-amber-400';
+        } else {
+          els.customParseStatus.textContent = `Parsed ${pCount} overtone${pCount === 1 ? '' : 's'}`;
+          els.customParseStatus.className = 'text-[11px] font-mono text-emerald-400';
+        }
+
+        // Update ratio / cents helper notes
+        els.reducedRatioNote.innerHTML = `Reduced ratio: <span class="text-sky-400 font-semibold">${analysis.redP}:${analysis.redQ}</span> · ${analysis.cents.toFixed(2)} ¢`;
+        const approx = approximateRatio(analysis.ratio, 24);
+        els.centsRatioNote.innerHTML = `Decimal ratio: <span class="text-sky-400 font-semibold">${analysis.ratio.toFixed(5)}</span> · Nearest simple ratio: <span class="text-emerald-400">${approx.p}:${approx.q}</span> (${approx.centsError >= 0 ? '+' : ''}${approx.centsError.toFixed(1)}¢)`;
+
+        // Sliders
+        els.dfFloorVal.textContent = `${state.dfFloor} Hz`;
+        els.floorEcho.textContent = state.dfFloor;
+        els.testFreqVal.textContent = `${analysis.f1Test.toFixed(1)} Hz (${freqToNoteName(analysis.f1Test)})`;
+
+        // Primary LIL Card
+        els.lilTimbreTag.textContent = state.timbre === 'custom' ? `CUSTOM (${pCount})` : state.timbre.toUpperCase();
+        const lilF = analysis.activeLil.freq;
+        els.lilPrimaryDisplay.textContent = lilF > 2000 ? `${(lilF / 1000).toFixed(2)} kHz` : `${lilF.toFixed(1)} Hz`;
+        els.lilNoteDisplay.textContent = freqToNoteName(lilF);
+        els.lilFormulaNote.textContent = `Governed by ${analysis.activeLil.governingPair}`;
+
+        // Timbre Range Comparison
+        els.sineLilVal.textContent = `${analysis.sineLil.freq.toFixed(1)} Hz (${freqToNoteName(analysis.sineLil.freq)})`;
+        els.sawLilVal.textContent = `${analysis.sawLil.freq.toFixed(1)} Hz (${freqToNoteName(analysis.sawLil.freq)})`;
+        els.customLilVal.textContent = `${analysis.customLil.freq.toFixed(1)} Hz (${freqToNoteName(analysis.customLil.freq)})`;
+
+        // Test Pitch Verdict
+        const tightDf = analysis.tightest ? analysis.tightest.df : 0;
+        els.tightestGapAtTest.textContent = `Tightest Δf: ${tightDf.toFixed(2)} Hz`;
+        els.erbRatioNote.textContent = analysis.tightest
+          ? `ERB ratio: ${analysis.tightest.erbFrac.toFixed(2)}× critical bandwidth`
+          : 'Unison (no beating)';
+
+        if (analysis.ratio <= 1.0001 && state.timbre !== 'custom') {
+          els.verdictBadge.textContent = 'UNISON';
+          els.verdictBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30';
+        } else if (analysis.f1Test >= lilF) {
+          els.verdictBadge.textContent = 'CLEAR / ABOVE LIL';
+          els.verdictBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else if (analysis.f1Test >= lilF * 0.78) {
+          els.verdictBadge.textContent = 'BORDERLINE / GRITTY';
+          els.verdictBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        } else {
+          els.verdictBadge.textContent = 'MUDDY / BELOW LIL';
+          els.verdictBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        }
+
+        // Virtual Root & Difference Tone
+        els.virtualRootDisplay.textContent = `${analysis.virtualRootHz.toFixed(1)} Hz (${freqToNoteName(analysis.virtualRootHz)})`;
+        els.diffToneDisplay.textContent = `f₂ − f₁ = ${(analysis.f2Test - analysis.f1Test).toFixed(1)} Hz`;
+        els.harmonicPosDisplay.textContent =
+          state.timbre === 'custom'
+            ? `Inharmonic / custom spectrum (${pCount} partials)`
+            : analysis.isExactRational
+            ? `Harmonics ${analysis.redQ} & ${analysis.redP} of virtual f₀`
+            : `Near harmonics ${approx.q} & ${approx.p} of f₀`;
+
+        // Partial Collisions Table
+        const totalPairsCount = analysis.pairs.length;
+        els.maxHarmonicTag.textContent = `${totalPairsCount} pair${totalPairsCount === 1 ? '' : 's'} evaluated`;
+
+        els.partialTableBody.innerHTML = '';
+        const topPairs = analysis.pairs.slice(0, 12);
+        topPairs.forEach((pair) => {
+          const tr = document.createElement('tr');
+          let statusHtml = '';
+          if (pair.isUnison) {
+            statusHtml = `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">UNISON LOCK</span>`;
+          } else if (pair.erbFrac >= 0.14 && pair.erbFrac <= 0.45 && pair.weight >= 0.015) {
+            statusHtml = `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px]">ROUGH PEAK</span>`;
+          } else if (pair.df < state.dfFloor && pair.weight >= 0.015) {
+            statusHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">BEATING</span>`;
+          } else {
+            statusHtml = `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 text-[10px]">SEPARATED</span>`;
+          }
+
+          tr.innerHTML = `
+            <td class="py-2 pr-2 font-semibold text-slate-200">${pair.aLabel}·f₁ : ${pair.bLabel}·f₂</td>
+            <td class="py-2 px-2 text-slate-400">${Math.round(pair.fa)} vs ${Math.round(pair.fb)} Hz</td>
+            <td class="py-2 px-2 ${pair.df < state.dfFloor && !pair.isUnison ? 'text-amber-300 font-semibold' : 'text-slate-300'}">${pair.df.toFixed(1)} Hz</td>
+            <td class="py-2 pl-2 text-right">${statusHtml}</td>
+          `;
+          els.partialTableBody.appendChild(tr);
+        });
+
+        renderPresets();
+        updateTimbreButtons();
+        drawRoughnessChart(analysis);
+
+        if (state.isPlaying) {
+          rebuildOrUpdateAudio(analysis);
+        }
+      }
+
+      // --- Web Audio Additive & Built-in Synthesizer ---
+      let audioCtx = null;
+      let activeOscNodes = [];
+      let masterGain = null;
+      let currentAudioSignature = '';
+
+      function getAudioSignature(analysis) {
+        if (state.timbre !== 'custom') return state.timbre;
+        return 'custom:' + analysis.activeHarms.map((h) => `${h.n.toFixed(5)}@${h.amp.toFixed(3)}`).join(',');
+      }
+
+      function clearOscNodes() {
+        activeOscNodes.forEach((node) => {
+          try {
+            node.osc.stop();
+            node.osc.disconnect();
+            if (node.gain) node.gain.disconnect();
+          } catch (e) {}
+        });
+        activeOscNodes = [];
+      }
+
+      function buildVoiceNodes(analysis) {
+        clearOscNodes();
+        if (!audioCtx || !masterGain) return;
+
+        const now = audioCtx.currentTime;
+        const nyquist = audioCtx.sampleRate * 0.48;
+
+        if (state.timbre !== 'custom') {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          osc1.type = state.timbre;
+          osc2.type = state.timbre;
+          osc1.frequency.setValueAtTime(analysis.f1Test, now);
+          osc2.frequency.setValueAtTime(analysis.f2Test, now);
+          osc1.connect(masterGain);
+          osc2.connect(masterGain);
+          osc1.start();
+          osc2.start();
+          activeOscNodes.push({ osc: osc1, baseMult: 1, isUpper: false });
+          activeOscNodes.push({ osc: osc2, baseMult: 1, isUpper: true });
+        } else {
+          // Additive synthesis for arbitrary harmonic / inharmonic partial list
+          const harms = analysis.activeHarms;
+          const totalAmp = harms.reduce((s, h) => s + h.amp, 0) || 1;
+          const normScale = 0.85 / totalAmp;
+
+          [false, true].forEach((isUpper) => {
+            const baseF = isUpper ? analysis.f2Test : analysis.f1Test;
+            harms.forEach((h) => {
+              const freq = baseF * h.n;
+              if (freq >= nyquist) return;
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(h.amp * normScale, now);
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start();
+              activeOscNodes.push({ osc, gain: g, baseMult: h.n, isUpper });
+            });
+          });
+        }
+        currentAudioSignature = getAudioSignature(analysis);
+      }
+
+      function startAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const analysis = analyzeInterval();
+          masterGain = audioCtx.createGain();
+          const targetVol = state.timbre === 'sawtooth' ? 0.14 : 0.24;
+          masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          masterGain.gain.exponentialRampToValueAtTime(targetVol, audioCtx.currentTime + 0.06);
+          masterGain.connect(audioCtx.destination);
+
+          buildVoiceNodes(analysis);
+
+          state.isPlaying = true;
+          els.playIcon.classList.add('hidden');
+          els.stopIcon.classList.remove('hidden');
+          els.auditionLabel.textContent = 'Stop Audio';
+          els.auditionBtn.classList.replace('bg-sky-500', 'bg-rose-500');
+          els.auditionBtn.classList.replace('hover:bg-sky-400', 'hover:bg-rose-400');
+          els.auditionBtn.classList.replace('text-slate-950', 'text-white');
+        } catch (err) {
+          showToast('Audio playback could not start in this browser context.', 'error');
+        }
+      }
+
+      function stopAudio() {
+        if (masterGain && audioCtx) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.setTargetAtTime(0.0001, now, 0.03);
+        }
+        setTimeout(() => {
+          clearOscNodes();
+        }, 65);
+
+        state.isPlaying = false;
+        currentAudioSignature = '';
+        els.playIcon.classList.remove('hidden');
+        els.stopIcon.classList.add('hidden');
+        els.auditionLabel.textContent = 'Audition Dyad';
+        els.auditionBtn.classList.replace('bg-rose-500', 'bg-sky-500');
+        els.auditionBtn.classList.replace('hover:bg-rose-400', 'hover:bg-sky-400');
+        els.auditionBtn.classList.replace('text-white', 'text-slate-950');
+      }
+
+      function rebuildOrUpdateAudio(analysis) {
+        if (!audioCtx || !masterGain) return;
+        const sig = getAudioSignature(analysis);
+        const now = audioCtx.currentTime;
+        const targetVol = state.timbre === 'sawtooth' ? 0.14 : 0.24;
+        masterGain.gain.setTargetAtTime(targetVol, now, 0.03);
+
+        if (sig !== currentAudioSignature) {
+          buildVoiceNodes(analysis);
+          return;
+        }
+
+        activeOscNodes.forEach((node) => {
+          const baseF = node.isUpper ? analysis.f2Test : analysis.f1Test;
+          node.osc.frequency.setTargetAtTime(baseF * node.baseMult, now, 0.02);
+        });
+      }
+
+      function showToast(msg, type = 'info') {
+        els.statusToast.textContent = msg;
+        els.statusToast.className =
+          type === 'error'
+            ? 'rounded-xl px-4 py-3 text-sm border bg-rose-500/15 border-rose-500/30 text-rose-200'
+            : 'rounded-xl px-4 py-3 text-sm border bg-sky-500/15 border-sky-500/30 text-sky-200';
+        els.statusToast.classList.remove('hidden');
+        setTimeout(() => els.statusToast.classList.add('hidden'), 3500);
+      }
+
+      // --- Event Listeners ---
+      els.modeRatioBtn.addEventListener('click', () => {
+        setMode('ratio');
+        updateAll();
+      });
+
+      els.modeCentsBtn.addEventListener('click', () => {
+        const current = analyzeInterval();
+        state.cents = Number(current.cents.toFixed(2));
+        els.centsInput.value = state.cents;
+        setMode('cents');
+        updateAll();
+      });
+
+      els.numInput.addEventListener('input', (e) => {
+        state.p = e.target.value;
+        updateAll();
+      });
+
+      els.denInput.addEventListener('input', (e) => {
+        state.q = e.target.value;
+        updateAll();
+      });
+
+      els.centsInput.addEventListener('input', (e) => {
+        state.cents = e.target.value;
+        updateAll();
+      });
+
+      els.timbreBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.timbre = btn.getAttribute('data-timbre');
+          updateAll();
+        });
+      });
+
+      els.customOvertonesInput.addEventListener('input', (e) => {
+        state.customRaw = e.target.value;
+        updateAll();
+      });
+
+      els.spectrumPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-spectrum');
+          if (SPECTRUM_PRESETS[key]) {
+            state.customRaw = SPECTRUM_PRESETS[key];
+            els.customOvertonesInput.value = state.customRaw;
+            updateAll();
+          }
+        });
+      });
+
+      els.dfFloorSlider.addEventListener('input', (e) => {
+        state.dfFloor = Number(e.target.value);
+        updateAll();
+      });
+
+      els.testFreqSlider.addEventListener('input', (e) => {
+        state.testMidi = Number(e.target.value);
+        updateAll();
+      });
+
+      els.snapToLilBtn.addEventListener('click', () => {
+        const analysis = analyzeInterval();
+        const targetMidi = Math.max(36, Math.min(84, freqToMidi(analysis.activeLil.freq)));
+        state.testMidi = Number(targetMidi.toFixed(2));
+        els.testFreqSlider.value = state.testMidi;
+        updateAll();
+      });
+
+      els.auditionBtn.addEventListener('click', () => {
+        if (state.isPlaying) stopAudio();
+        else startAudio();
+      });
+
+      window.addEventListener('resize', () => {
+        drawRoughnessChart(analyzeInterval());
+      });
+
+      // Initialize
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
