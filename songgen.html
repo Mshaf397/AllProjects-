@@ -1,676 +1,829 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Microtonal Song Generator</title>
-<style>
-  :root {
-    --bg: #0b0f14;
-    --panel: #121821;
-    --text: #e8eef7;
-    --muted: #a7b3c4;
-    --accent: #64b5f6;
-    --bad: #ef9a9a;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.45;
-  }
-  header { padding: 20px; border-bottom: 1px solid #1f2a37; background: #0d1219; }
-  header h1 { margin: 0 0 6px 0; font-size: 20px; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; }
-  main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 16px; }
-  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid #1f2a37; border-radius: 10px; padding: 14px; }
-  .card h2 { margin: 0 0 12px 0; font-size: 16px; color: var(--accent); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  input[type="number"], select {
-    width: 100%; background: #0c1118; border: 1px solid #1f2a37; color: var(--text);
-    border-radius: 8px; padding: 8px 10px; font-size: 14px;
-  }
-  .inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .inline > div { flex: 1 1 110px; }
-  fieldset { border: 1px dashed #263241; border-radius: 8px; padding: 10px; margin: 10px 0 0 0; }
-  fieldset legend { color: var(--muted); font-size: 12px; padding: 0 6px; }
-  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  button {
-    background: #122337; color: var(--text); border: 1px solid #23405f; border-radius: 8px;
-    padding: 8px 12px; cursor: pointer; font-weight: 600;
-  }
-  button.primary { background: #1d3a5a; border-color: #2b5c8d; }
-  button:disabled { opacity: .6; cursor: not-allowed; }
-  .out {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    background: #0b1016; border: 1px solid #1f2a37; border-radius: 8px; padding: 10px;
-    overflow: auto; white-space: pre; max-height: 60vh;
-  }
-  .mini { font-size: 12px; color: var(--muted); }
-  .pill { display: inline-block; padding: 3px 8px; border: 1px solid #2d3a4b; border-radius: 999px; font-size: 12px; color: var(--muted); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microtonal Sequence & Equave Step Mapper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0b0d12',
+                        slatepanel: '#131720',
+                        slateborder: '#232a3b',
+                        accent: '#38bdf8',
+                        accentdim: '#0284c7',
+                        emeraldglow: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean data inspection */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0d12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232a3b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
 </head>
-<body>
-<header>
-  <h1>Microtonal Song Generator</h1>
-  <p>EDO up to 1200 with fifth-chain ups/downs spelling, JI up to 997-limit; custom meters, durations 1 → 0.03125, fitting chords.</p>
-</header>
+<body class="bg-obsidian text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-accent selection:text-obsidian">
 
-<main>
-  <section class="card">
-    <h2>Configuration</h2>
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-slateborder bg-slatepanel/80 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-obsidian font-mono font-bold text-sm shadow-lg shadow-sky-500/20">
+                    ED
+                </div>
+                <div>
+                    <h1 class="text-lg font-semibold tracking-tight text-white">Equave Step & Orbit Mapper</h1>
+                    <p class="text-xs text-slate-400">Pure mathematical sequence generator for arbitrary EDO / ED-Equave tunings (No Audio)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono text-slate-400 bg-obsidian px-3 py-1.5 rounded-lg border border-slateborder">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="tuningSummaryBadge">19ed7/4 • 966.86¢ Equave</span>
+            </div>
+        </div>
+    </header>
 
-    <div class="row">
-      <div>
-        <label for="mode">Tuning mode</label>
-        <select id="mode">
-          <option value="edo">EDO (equal divisions of the octave)</option>
-          <option value="ji">JI (just intonation)</option>
-        </select>
-      </div>
-      <div>
-        <label for="seed">Random seed (optional)</label>
-        <input id="seed" type="number" placeholder="e.g., 12345" />
-      </div>
-    </div>
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Control Panel (4 cols on lg) -->
+        <section class="lg:col-span-4 space-y-5">
+            
+            <!-- 1. Tuning & Equave Configuration -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slateborder pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">1. Tuning & Equave Space</h2>
+                    <span class="text-xs font-mono text-slate-400" id="stepSizeDisplay">50.89¢ / step</span>
+                </div>
 
-    <fieldset>
-      <legend>EDO settings</legend>
-      <div class="row">
-        <div>
-          <label for="edoN">Divisions (2–1200)</label>
-          <input id="edoN" type="number" min="2" max="1200" value="31" />
-        </div>
-        <div>
-          <label for="scaleLen">Scale length (steps per octave)</label>
-          <input id="scaleLen" type="number" min="3" max="24" value="7" />
-        </div>
-      </div>
-    </fieldset>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="divisionsInput" class="block text-xs font-medium text-slate-300 mb-1">Divisions ($N$)</label>
+                        <input type="number" id="divisionsInput" value="19" min="1" max="1200" step="1"
+                            class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                    </div>
+                    <div>
+                        <label for="equaveInput" class="block text-xs font-medium text-slate-300 mb-1">Equave Ratio ($E$)</label>
+                        <input type="text" id="equaveInput" value="7/4" placeholder="e.g. 2, 3/1, 7/4"
+                            class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                    </div>
+                </div>
 
-    <fieldset>
-      <legend>JI settings</legend>
-      <div class="row">
-        <div>
-          <label for="jiPrime">Prime limit (<= 997)</label>
-          <input id="jiPrime" type="number" min="3" max="997" value="13" />
-        </div>
-        <div>
-          <label for="jiSpan">Max numerator/denominator</label>
-          <input id="jiSpan" type="number" min="16" max="8192" value="1024" />
-        </div>
-      </div>
-    </fieldset>
+                <!-- Quick Tuning Presets -->
+                <div>
+                    <span class="block text-[11px] text-slate-400 mb-1.5">Quick Presets:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="applyTuningPreset(19, '7/4')" class="px-2.5 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded-md text-slate-300 transition">19ed7/4</button>
+                        <button type="button" onclick="applyTuningPreset(12, '2')" class="px-2.5 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded-md text-slate-300 transition">12edo</button>
+                        <button type="button" onclick="applyTuningPreset(13, '3')" class="px-2.5 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded-md text-slate-300 transition">13ed3 (BP)</button>
+                        <button type="button" onclick="applyTuningPreset(31, '2')" class="px-2.5 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded-md text-slate-300 transition">31edo</button>
+                        <button type="button" onclick="applyTuningPreset(15, '5/2')" class="px-2.5 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded-md text-slate-300 transition">15ed5/2</button>
+                    </div>
+                </div>
 
-    <fieldset>
-      <legend>Rhythm and form</legend>
-      <div class="inline">
-        <div>
-          <label for="tsNum">Time signature numerator</label>
-          <input id="tsNum" type="number" min="1" max="32" value="4" />
-        </div>
-        <div>
-          <label for="tsDen">Time signature denominator</label>
-          <input id="tsDen" type="number" min="1" max="64" value="4" />
-        </div>
-        <div>
-          <label for="measures">Measures</label>
-          <input id="measures" type="number" min="1" max="64" value="8" />
-        </div>
-      </div>
-      <div class="mini" style="margin-top:6px;">Allowed durations are whole-note units: 1, 0.5, 0.25, 0.125, 0.0625, 0.03125</div>
-      <div class="inline" style="margin-top:8px; gap:6px;">
-        <label>Durations</label>
-        <span class="pill"><input type="checkbox" class="dur" value="1" checked> 1</span>
-        <span class="pill"><input type="checkbox" class="dur" value="0.5" checked> 0.5</span>
-        <span class="pill"><input type="checkbox" class="dur" value="0.25" checked> 0.25</span>
-        <span class="pill"><input type="checkbox" class="dur" value="0.125" checked> 0.125</span>
-        <span class="pill"><input type="checkbox" class="dur" value="0.0625" checked> 0.0625</span>
-        <span class="pill"><input type="checkbox" class="dur" value="0.03125" checked> 0.03125</span>
-      </div>
-    </fieldset>
+                <!-- Quantization & Range -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label for="quantizeMode" class="block text-xs font-medium text-slate-300 mb-1">Step Quantization</label>
+                        <select id="quantizeMode" class="w-full bg-obsidian border border-slateborder rounded-lg px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+                            <option value="round">Round (Nearest)</option>
+                            <option value="floor">Floor (Truncate)</option>
+                            <option value="ceil">Ceiling</option>
+                            <option value="none">Unquantized (Float)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="spanEquaves" class="block text-xs font-medium text-slate-300 mb-1">Register Span</label>
+                        <select id="spanEquaves" class="w-full bg-obsidian border border-slateborder rounded-lg px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+                            <option value="1" selected>1 Equave (0 .. N-1)</option>
+                            <option value="2">2 Equaves (0 .. 2N-1)</option>
+                            <option value="3">3 Equaves (0 .. 3N-1)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
 
-    <fieldset>
-      <legend>Melody and harmony</legend>
-      <div class="row-3">
-        <div>
-          <label for="rangeOct">Melody range (octaves)</label>
-          <input id="rangeOct" type="number" min="1" max="4" value="1" />
-        </div>
-        <div>
-          <label for="stepBias">Melodic step bias (0–1)</label>
-          <input id="stepBias" type="number" step="0.05" min="0" max="1" value="0.7" />
-        </div>
-        <div>
-          <label for="chordDensity">Chord density (0–1)</label>
-          <input id="chordDensity" type="number" step="0.1" min="0" max="1" value="1.0" />
-        </div>
-      </div>
-      <div class="row-3" style="margin-top:8px;">
-        <div>
-          <label for="chordSize">Chord size</label>
-          <input id="chordSize" type="number" min="3" max="6" value="3" />
-        </div>
-        <div>
-          <label for="bpm">Tempo (BPM)</label>
-          <input id="bpm" type="number" min="30" max="240" value="96" />
-        </div>
-        <div>
-          <label for="transpose">Playback semitone transpose</label>
-          <input id="transpose" type="number" step="1" min="-48" max="48" value="0" />
-        </div>
-      </div>
-    </fieldset>
+            <!-- 2. Seed Value (Whole, Rational, or Irrational) -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slateborder pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">2. Starting Seed ($x_0$)</h2>
+                    <span class="text-xs font-mono text-emerald-400" id="parsedSeedDisplay">= 1.61803399</span>
+                </div>
 
-    <div class="btns">
-      <button class="primary" id="gen">Generate</button>
-      <button id="play" disabled>Play</button>
-      <button id="stop" disabled>Stop</button>
-      <button id="copy" disabled>Copy text</button>
-    </div>
-    <div id="err" class="mini" style="color: var(--bad); margin-top:8px;"></div>
-  </section>
+                <div>
+                    <label for="seedInput" class="block text-xs font-medium text-slate-300 mb-1">Expression (Integer, Ratio, Irrational)</label>
+                    <input type="text" id="seedInput" value="phi" placeholder="e.g. 27, 22/7, phi, pi, sqrt(2), e"
+                        class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-400 transition">
+                    <p class="text-[11px] text-slate-400 mt-1.5">Supports: integers, fractions (<code class="text-sky-300">355/113</code>), <code class="text-sky-300">pi</code>, <code class="text-sky-300">e</code>, <code class="text-sky-300">phi</code>, <code class="text-sky-300">sqrt(n)</code>, <code class="text-sky-300">ln(n)</code>, <code class="text-sky-300">^</code>.</p>
+                </div>
 
-  <section class="card">
-    <h2>Output</h2>
-    <div class="row">
-      <div>
-        <div class="mini">Summary</div>
-        <div id="summary" class="out"></div>
-      </div>
-      <div>
-        <div class="mini">Measures</div>
-        <div id="measuresOut" class="out"></div>
-      </div>
-    </div>
-    <div class="mini" style="margin-top:8px;">
-      EDO names follow your fifth-chain spelling with ^/v before the note. JI shows reduced ratios. C4 = 261.625 Hz.
-    </div>
-  </section>
-</main>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setSeed('phi')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">phi (φ)</button>
+                    <button type="button" onclick="setSeed('pi')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">pi (π)</button>
+                    <button type="button" onclick="setSeed('sqrt(2)')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">√2</button>
+                    <button type="button" onclick="setSeed('22/7')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">22/7</button>
+                    <button type="button" onclick="setSeed('27')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">27</button>
+                    <button type="button" onclick="setSeed('e')" class="px-2 py-1 text-xs font-mono bg-obsidian hover:bg-slate-800 border border-slateborder rounded text-slate-300 transition">e</button>
+                </div>
+            </div>
 
-<script>
-/* ======== Utilities ======== */
-function seededRng(seed) {
-  if (seed == null || isNaN(seed)) return Math.random;
-  let s = BigInt(seed) & ((1n<<63n)-1n);
-  return function() {
-    s = (6364136223846793005n * s + 1442695040888963407n) & ((1n<<63n)-1n);
-    return Number(s) / Number((1n<<63n)-1n);
-  };
-}
-function choice(rng, arr) { return arr[Math.floor(rng()*arr.length)] }
-function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=b; b=a%b; a=t;} return a;}
-function reduceRatio(n, d) { const g=gcd(n,d)||1; n/=g; d/=g; if(d<0){ n=-n; d=-d; } return [n,d]; }
-function toRatioString(n,d){ const [rn,rd]=reduceRatio(n,d); return rn + "/" + rd; }
-function log2(x){ return Math.log(x)/Math.log(2); }
+            <!-- 3. Generative Algorithm -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slateborder pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">3. Algorithm & Length</h2>
+                </div>
 
-/* ======== Fifth-chain spelling (EDO) ======== */
-const FIFTH_CHAIN = [
-  "Dbb","Abb","Ebb","Bbb","Fb","Cb","Gb","Db","Ab","Eb","Bb","F",
-  "C","G","D","A","E","B","F#","C#","G#","D#","A#","E#","B#","Fx","Cx"
-];
-function bestFifthSteps(N){
-  // steps ≈ round(701.955 cents / (1200/N)) = round(701.955 * N / 1200)
-  return Math.round(701.955 * N / 1200);
-}
-function buildEdoNameMap(N){
-  const k = bestFifthSteps(N);
-  // anchor C at chain index of "C"
-  const idxC = FIFTH_CHAIN.indexOf("C");
-  const nameForStep = new Array(N).fill(null);
-  const meta = new Array(N).fill(null); // store fifthspan for tie-breaking
-  // walk all entries, compute step from C via fifthspan j
-  for (let j = -idxC; j < FIFTH_CHAIN.length - idxC; j++){
-    const chainIndex = idxC + j;
-    if (chainIndex < 0 || chainIndex >= FIFTH_CHAIN.length) continue;
-    const name = FIFTH_CHAIN[chainIndex];
-    const step = ((j * k) % N + N) % N; // single-octave wrap
-    if (nameForStep[step] == null){
-      nameForStep[step] = name;
-      meta[step] = j;
-    } else {
-      // collision: keep smallest absolute fifthspan, prefer negative if tie
-      const prevJ = meta[step];
-      const better =
-        Math.abs(j) < Math.abs(prevJ) ||
-        (Math.abs(j) === Math.abs(prevJ) && j < prevJ);
-      if (better){
-        nameForStep[step] = name;
-        meta[step] = j;
-      }
-    }
-  }
-  // Fill unlabeled using nearest labeled with ^/v before the base name
-  for (let s=0; s<N; s++){
-    if (nameForStep[s] != null) continue;
-    // search outward for nearest labeled; prefer downward (v) on ties
-    let offset = null, baseStep = null;
-    for (let r=1; r<N; r++){
-      const up = (s - r + N) % N;    // down r steps from s to labeled base, needing ^ repeated r
-      const dn = (s + r) % N;        // up r steps from s to labeled base, needing v repeated r
-      if (nameForStep[up] != null){ offset = r; baseStep = up; break; }
-      if (nameForStep[dn] != null){ offset = -r; baseStep = dn; break; }
-    }
-    if (baseStep == null){
-      // degenerate (shouldn't happen), label as ^...C
-      nameForStep[s] = "^".repeat(1) + "C";
-      continue;
-    }
-    const base = nameForStep[baseStep];
-    if (offset > 0){
-      // base is below; need ^ repeated offset
-      nameForStep[s] = "^".repeat(offset) + base;
-    } else {
-      // base is above; need v repeated -offset
-      nameForStep[s] = "v".repeat(-offset) + base;
-    }
-  }
-  return { nameForStep, fifthSize: k };
-}
+                <div>
+                    <label for="algorithmSelect" class="block text-xs font-medium text-slate-300 mb-1">Orbit / Map Algorithm</label>
+                    <select id="algorithmSelect" class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400">
+                        <option value="weyl">Weyl / Kronecker Equidistribution (xₙ = x₀ + n·α)</option>
+                        <option value="geometric">Geometric / Exponential Growth (xₙ = x₀ · rⁿ)</option>
+                        <option value="collatz">Continuous / Generalized Collatz (3x+1 / x/2)</option>
+                        <option value="logistic">Logistic Chaos Map (xₙ₊₁ = r · xₙ · (1 - xₙ))</option>
+                        <option value="continued_fraction">Continued Fraction Convergent Steps</option>
+                        <option value="stern_brocot">Stern-Brocot / Farey Mediants Orbit</option>
+                        <option value="fibonacci_mod">Generalized Fibonacci Recurrence</option>
+                        <option value="digits">Base-N Fractional Digit Expansion</option>
+                    </select>
+                </div>
 
-/* ======== Scales ======== */
-function buildEdoScale(N, length, rng) {
-  if (length <= 1) return [0];
-  const steps = new Set([0]);
-  // blue-noise-ish spacing
-  const phi = (1 + Math.sqrt(5)) / 2;
-  let x = 0;
-  for (let i=1;i<length;i++){
-    x = (x + phi) % 1;
-    steps.add(Math.round(x * N) % N);
-  }
-  while (steps.size < length) {
-    let best = null, bestGap=-1;
-    for (let s=0;s<N;s++){
-      if (steps.has(s)) continue;
-      let mind = N;
-      for (const t of steps){
-        const d = Math.min((s - t + N) % N, (t - s + N) % N);
-        if (d < mind) mind = d;
-      }
-      if (mind > bestGap){ bestGap = mind; best = s; }
-    }
-    steps.add(best);
-  }
-  return [...steps].sort((a,b)=>a-b);
-}
+                <!-- Dynamic Parameter Input based on Algorithm -->
+                <div id="paramContainer" class="grid grid-cols-2 gap-3">
+                    <div id="param1Wrapper">
+                        <label id="param1Label" for="param1Input" class="block text-xs font-medium text-slate-300 mb-1">Multiplier / Step ($\alpha$)</label>
+                        <input type="text" id="param1Input" value="7"
+                            class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div>
+                        <label for="lengthInput" class="block text-xs font-medium text-slate-300 mb-1">Sequence Length</label>
+                        <input type="number" id="lengthInput" value="24" min="4" max="256"
+                            class="w-full bg-obsidian border border-slateborder rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-sky-400">
+                    </div>
+                </div>
 
-/* ======== JI helpers ======== */
-function primesUpTo(n){
-  const sieve = Array(n+1).fill(true); sieve[0]=sieve[1]=false;
-  for(let p=2;p*p<=n;p++) if(sieve[p]) for(let k=p*p;k<=n;k+=p) sieve[k]=false;
-  return [...Array(n+1).keys()].filter(i=>sieve[i]);
-}
-function randomJiRatio(primeLimit, maxSpan, rng){
-  const ps = primesUpTo(primeLimit);
-  if (ps[0] !== 2) ps.unshift(2);
-  let num=1n, den=1n;
-  const useCount = Math.max(2, Math.min(6, Math.floor(rng()*ps.length)));
-  const used = new Set();
-  for (let i=0;i<useCount;i++){
-    let p;
-    for (let tries=0; tries<10; tries++){
-      p = ps[Math.floor(rng()*ps.length)];
-      if (!used.has(p)) break;
-    }
-    used.add(p);
-    const r = rng();
-    let e = r < 0.6 ? 0 : r < 0.75 ? 1 : r < 0.9 ? -1 : (rng()<0.5?2:-2);
-    if (p === 2) e = 0;
-    if (e > 0) num *= BigInt(p) ** BigInt(e);
-    if (e < 0) den *= BigInt(p) ** BigInt(-e);
-  }
-  const lim = BigInt(maxSpan);
-  num = num > lim ? lim : num;
-  den = den > lim ? lim : den;
-  const G=(a,b)=>b?G(b,a%b):a;
-  const g = G(num,den); num/=g; den/=g;
-  // normalize to [1,2)
-  let r = Number(num)/Number(den);
-  if (!isFinite(r) || r <= 0) return [1,1];
-  while (r >= 2){ den *= 2n; r/=2; }
-  while (r < 1){ num *= 2n; r*=2; }
-  // approximate by continued fractions
-  function approxFrac(x, maxQ){
-    let h1=1, k1=0, h=0, k=1, b=x;
-    while (true){
-      const a = Math.floor(b);
-      const t=h; h=a*h+h1; h1=t;
-      const t2=k; k=a*k+k1; k1=t2;
-      if (k > maxQ) break;
-      const frac = h/k;
-      if (Math.abs(frac - x) < 1e-12) break;
-      b = 1/(b - a);
-      if (!isFinite(b)) break;
-    }
-    if (k > maxQ){ h=h1; k=k1; }
-    return [h,k];
-  }
-  const [rn, rd] = approxFrac(Number(num)/Number(den), maxSpan);
-  return reduceRatio(rn, rd);
-}
+                <!-- Algorithm Formula / Explanation Box -->
+                <div class="bg-obsidian/80 border border-slateborder rounded-lg p-3 text-xs text-slate-400 leading-relaxed" id="algoDescription">
+                    Multiplies seed $x_0$ by step index $n$ and parameter $\alpha$, then reduces modulo the equave step count $M = N \times \text{span}$. Ideal for irrational seeds (Weyl's theorem guarantees uniform distribution).
+                </div>
 
-/* ======== Rhythm, melody, harmony ======== */
-function fillDurations(measureLen, allowed, rng, maxTries=200){
-  const toTicks = v => Math.round(v * 128);
-  const fromTicks = t => t / 128;
-  const target = toTicks(measureLen);
-  const pool = allowed.map(toTicks).sort((a,b)=>b-a);
-  for (let t=0; t<maxTries; t++){
-    let rem = target;
-    const out = [];
-    while (rem > 0){
-      const candidates = pool.filter(x => x <= rem);
-      if (!candidates.length) break;
-      const pick = choice(rng, candidates.slice(0, Math.max(1, Math.floor(candidates.length*(0.5+0.5*rng())))));
-      out.push(pick);
-      rem -= pick;
-    }
-    if (rem === 0) return out.map(fromTicks);
-  }
-  return null;
-}
-function randomWalkIndices(len, stepBias, rng){
-  const idxs = [0];
-  for (let i=1;i<len;i++){
-    const r = rng();
-    const step = r < stepBias ? (rng()<0.5? -1 : 1) : (rng()<0.5? -2 : 2);
-    idxs.push(idxs[idxs.length-1] + step);
-  }
-  return idxs;
-}
-function edoChordForMelody(stepInOct, N, size){
-  const M3 = Math.round(N*log2(5/4));
-  const m3 = Math.round(N*log2(6/5));
-  const P5 = Math.round(N*log2(3/2));
-  const templates = [
-    [0, M3, P5], // major-like
-    [0, m3, P5], // minor-like
-  ];
-  for (const T of templates){
-    for (let i=0;i<T.length;i++){
-      const root = (stepInOct - T[i] + 10000*N) % N;
-      const chord = T.map(x => (root + x) % N);
-      if (chord.includes(stepInOct)){
-        if (size > 3){
-          const dom7 = Math.round(N*log2(7/4)) % N;
-          chord.push((root + dom7) % N);
+                <!-- Voice Splitting Option (Optional 1 to 4 voices) -->
+                <div class="pt-1 border-t border-slateborder flex items-center justify-between">
+                    <label for="voiceCount" class="text-xs font-medium text-slate-300">Polyphonic Voicing Mode:</label>
+                    <select id="voiceCount" class="bg-obsidian border border-slateborder rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
+                        <option value="1">1 Voice (Monophonic Stream)</option>
+                        <option value="3">3-Part Stride / Voicing</option>
+                        <option value="4">4-Part Stride / Voicing</option>
+                    </select>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Output & Visualization Panel (8 cols on lg) -->
+        <section class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- Error / Message Banner -->
+            <div id="statusBanner" class="hidden bg-rose-950/70 border border-rose-500/50 text-rose-200 px-4 py-3 rounded-xl text-xs font-mono flex items-center justify-between">
+                <span id="statusText">Invalid mathematical expression.</span>
+            </div>
+
+            <!-- Visual Step Orbit Lattice -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">Equave-Reduced Step Orbit Lattice</h2>
+                        <p class="text-xs text-slate-400">Y-Axis: Step Degree ($0 \dots M-1$) • X-Axis: Iteration $n$</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-mono text-slate-400">
+                        <span>Unique Steps: <strong id="uniqueCount" class="text-white">0</strong></span>
+                        <span>•</span>
+                        <span>Equave Cents: <strong id="equaveCentsStat" class="text-sky-400">966.86¢</strong></span>
+                    </div>
+                </div>
+                <div class="w-full h-56 bg-obsidian border border-slateborder rounded-lg overflow-hidden relative">
+                    <canvas id="orbitCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- Export & Copy Bar -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slateborder pb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">Exportable Step Arrays</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyOutput('steps')" class="px-3 py-1.5 bg-sky-500 hover:bg-sky-400 text-obsidian font-semibold text-xs rounded-lg transition shadow-md shadow-sky-500/10">
+                            Copy Step Integers
+                        </button>
+                        <button type="button" onclick="copyOutput('cents')" class="px-3 py-1.5 bg-obsidian hover:bg-slate-800 border border-slateborder text-slate-200 font-medium text-xs rounded-lg transition">
+                            Copy Cents
+                        </button>
+                        <button type="button" onclick="copyOutput('ratios')" class="px-3 py-1.5 bg-obsidian hover:bg-slate-800 border border-slateborder text-slate-200 font-medium text-xs rounded-lg transition">
+                            Copy Ratios
+                        </button>
+                        <button type="button" onclick="copyOutput('scala')" class="px-3 py-1.5 bg-obsidian hover:bg-slate-800 border border-slateborder text-slate-200 font-medium text-xs rounded-lg transition">
+                            Copy Scala (.scl)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Copy Notification Toast -->
+                <div id="copyToast" class="hidden text-xs font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-3 py-2 rounded-lg">
+                    Copied to clipboard!
+                </div>
+
+                <!-- Formatted Sequence Box -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-medium text-slate-400" id="arrayLabel">Equave-Reduced Step Sequence (mod 19):</span>
+                        <span class="text-[11px] font-mono text-slate-500" id="tuningTag">19ed7/4</span>
+                    </div>
+                    <textarea id="stepOutputBox" readonly rows="3"
+                        class="w-full bg-obsidian border border-slateborder rounded-lg p-3 font-mono text-sm text-sky-300 focus:outline-none resize-y"></textarea>
+                </div>
+            </div>
+
+            <!-- Detailed Iteration Table -->
+            <div class="bg-slatepanel border border-slateborder rounded-xl p-5 shadow-xl flex-1 flex flex-col">
+                <div class="flex items-center justify-between border-b border-slateborder pb-3 mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">Iteration Breakdown</h2>
+                    <span class="text-xs text-slate-400">Raw orbit value → Equave reduction → Pitch mapping</span>
+                </div>
+                
+                <div class="overflow-x-auto max-h-96 rounded-lg border border-slateborder">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-obsidian text-[11px] uppercase font-mono text-slate-400 sticky top-0 z-10 border-b border-slateborder">
+                            <tr>
+                                <th class="py-2.5 px-3">Step $n$</th>
+                                <th class="py-2.5 px-3">Raw Orbit Value $x_n$</th>
+                                <th class="py-2.5 px-3 text-sky-400">Reduced Step ($s_n$)</th>
+                                <th class="py-2.5 px-3">Pitch Cents</th>
+                                <th class="py-2.5 px-3">Decimal Ratio</th>
+                                <th class="py-2.5 px-3">Voices (if &gt;1)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iterationTableBody" class="divide-y divide-slateborder/60 font-mono text-xs bg-slatepanel/40">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Safe Mathematical Expression Evaluator
+         * Parses whole numbers, rationals (e.g., 7/4, 22/7), and irrationals (pi, e, phi, sqrt(n), etc.)
+         */
+        function evaluateMathExpr(exprStr) {
+            if (!exprStr || typeof exprStr !== 'string') return NaN;
+            let s = exprStr.trim().toLowerCase();
+            if (s === '') return NaN;
+
+            // Replace mathematical constants and functions safely
+            s = s.replace(/\bpi\b/g, `(${Math.PI})`)
+                 .replace(/\bphi\b/g, `(${(1 + Math.sqrt(5)) / 2})`)
+                 .replace(/\btau\b/g, `(${Math.PI * 2})`)
+                 .replace(/\be\b/g, `(${Math.E})`)
+                 .replace(/sqrt\(/g, 'Math.sqrt(')
+                 .replace(/cbrt\(/g, 'Math.cbrt(')
+                 .replace(/ln\(/g, 'Math.log(')
+                 .replace(/log2\(/g, 'Math.log2(')
+                 .replace(/log10\(/g, 'Math.log10(')
+                 .replace(/sin\(/g, 'Math.sin(')
+                 .replace(/cos\(/g, 'Math.cos(')
+                 .replace(/\^/g, '**');
+
+            // Validate characters so only math tokens are allowed
+            if (/[^0-9+\-*/().\sMathsqrtcblngioa*]/.test(s)) {
+                return NaN;
+            }
+
+            try {
+                const val = Function('"use strict"; return (' + s + ')')();
+                return (typeof val === 'number' && isFinite(val)) ? val : NaN;
+            } catch (err) {
+                return NaN;
+            }
         }
-        return [...new Set(chord)].slice(0, size).sort((a,b)=>a-b);
-      }
-    }
-  }
-  const chord = [stepInOct, (stepInOct + P5)%N, (stepInOct + N - P5)%N];
-  return [...new Set(chord)].slice(0,size).sort((a,b)=>a-b);
-}
-function jiChordForMelody(ratioND, size){
-  const [mn, md] = ratioND;
-  const TEMPLATES = [
-    [[1,1],[5,4],[3,2]],
-    [[1,1],[6,5],[3,2]],
-    [[1,1],[5,4],[15,8]],
-  ];
-  const mul=(a,b)=> reduceRatio(a[0]*b[0], a[1]*b[1]);
-  const norm=(r)=>{ let [n,d]=r; let v=n/d; while(v>=2){ d*=2; v/=2; } while(v<1){ n*=2; v*=2; } return reduceRatio(n,d); };
-  const melNorm = norm([mn,md]); const melStr = toRatioString(...melNorm);
-  for (const T of TEMPLATES){
-    for (let i=0;i<T.length;i++){
-      const k = reduceRatio(mn*T[i][1], md*T[i][0]);
-      let chord = T.map(x => norm(mul(k,x)));
-      if (!chord.map(r=>toRatioString(...r)).includes(melStr)) continue;
-      if (size > chord.length) chord.push(norm(mul(k,[7,4])));
-      return chord.slice(0,size);
-    }
-  }
-  const fifth=[3,2], inv=[2,3];
-  return [melNorm, norm(mul(melNorm,fifth)), norm(mul(melNorm,inv))].slice(0,size);
-}
 
-/* ======== Synthesis ======== */
-class Synth {
-  constructor(context){ this.ctx=context; this.master=this.ctx.createGain(); this.master.gain.value=0.2; this.master.connect(this.ctx.destination); this.nodes=[]; }
-  note(freq, start, dur, type='sine'){
-    const osc=this.ctx.createOscillator(); const gain=this.ctx.createGain();
-    osc.type=type; osc.frequency.setValueAtTime(freq, start);
-    const a=0.005, d=0.03, s=0.7, r=0.05;
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(1.0, start+a);
-    gain.gain.exponentialRampToValueAtTime(s, start+a+d);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start+dur+r);
-    osc.connect(gain).connect(this.master);
-    osc.start(start); osc.stop(start+dur+r+0.02);
-    this.nodes.push(osc,gain);
-  }
-  stopAll(){
-    try { this.nodes.forEach(n => { if (n.stop) n.stop(0); if (n.disconnect) n.disconnect(); }); } catch(e){}
-    this.nodes=[];
-  }
-}
-
-/* ======== Generator ======== */
-function generate(config){
-  const rng = seededRng(config.seed);
-  const measureLen = config.tsNum / config.tsDen;
-  const allowed = config.allowedDurations.slice().sort((a,b)=>b-a);
-
-  const C4_HZ = 261.625; // anchor
-
-  let scale = [];
-  let nameMap = null;
-  let edoN = null;
-
-  if (config.mode === 'edo'){
-    edoN = config.edoN;
-    if (!(edoN >= 2 && edoN <= 1200)) throw new Error("EDO divisions must be 2..1200");
-    nameMap = buildEdoNameMap(edoN);
-    scale = buildEdoScale(edoN, config.scaleLen, rng);
-  } else {
-    // JI scale pool
-    const pool = new Set();
-    while (pool.size < config.scaleLen){
-      const r = randomJiRatio(config.jiPrimeLimit, config.jiSpan, rng);
-      pool.add(toRatioString(...r));
-    }
-    scale = [...pool].map(s => s.split("/").map(Number));
-  }
-
-  // Build measures and durations
-  const measures = [];
-  for (let m=0; m<config.measures; m++){
-    const durs = fillDurations(measureLen, allowed, rng);
-    if (!durs) throw new Error("Could not pack durations; enable more durations.");
-    measures.push(durs.map(d => ({ dur:d })));
-  }
-
-  // Assign melody via random walk
-  for (let m=0; m<measures.length; m++){
-    const cells = measures[m];
-    const idxs = randomWalkIndices(cells.length, config.stepBias, rng);
-    const lowOct = 0, hiOct = config.rangeOctaves - 1;
-    for (let i=0;i<cells.length;i++){
-      const deg = ((idxs[i] % scale.length) + scale.length) % scale.length;
-      let oct = Math.floor(idxs[i] / scale.length);
-      oct = clamp(oct, lowOct, hiOct);
-      if (config.mode === 'edo'){
-        const stepInOct = scale[deg]; // 0..N-1
-        const absStep = oct*edoN + stepInOct; // relative to C4 as 0
-        cells[i].mel = { stepAbs: absStep, stepInOct, octave: oct };
-      } else {
-        // normalize ratio to [1,2)
-        let [n,d] = scale[deg];
-        let v = n/d;
-        while (v >= 2){ d*=2; v/=2; }
-        while (v < 1){ n*=2; v*=2; }
-        cells[i].mel = { ratio: reduceRatio(n,d), octave: oct };
-      }
-    }
-  }
-
-  // Harmony
-  for (let m=0; m<measures.length; m++){
-    const cells = measures[m];
-    for (let i=0;i<cells.length;i++){
-      if (Math.random() > config.chordDensity) continue; // density gating not seeded is fine
-      if (config.mode === 'edo'){
-        const chordSteps = edoChordForMelody(cells[i].mel.stepInOct, edoN, config.chordSize);
-        cells[i].chord = chordSteps;
-      } else {
-        const ch = jiChordForMelody(cells[i].mel.ratio, config.chordSize);
-        cells[i].chord = ch;
-      }
-    }
-  }
-
-  // Build text outputs
-  let summary = "";
-  if (config.mode === 'edo'){
-    summary += `Mode: EDO/${edoN}\n`;
-    summary += `Best fifth size (steps): ${nameMap.fifthSize}\n`;
-    summary += `C4 = ${C4_HZ} Hz\n`;
-    summary += `Scale steps: [ ${scale.map(s => nameMap.nameForStep[s]).join(", ")} ]\n`;
-  } else {
-    summary += `Mode: JI (prime-limit ≤ ${config.jiPrimeLimit})\n`;
-    summary += `Max numerator/denominator: ${config.jiSpan}\n`;
-    summary += `C4 = ${C4_HZ} Hz (as 1/1 reference for playback)\n`;
-    summary += `Scale ratios: [ ${scale.map(r => toRatioString(...r)).join(", ")} ]\n`;
-  }
-  summary += `Meter: ${config.tsNum}/${config.tsDen}  •  Measures: ${config.measures}\n`;
-  summary += `Durations: [ ${allowed.join(", ")} ] (whole=1)\n`;
-  summary += `Chord size: ${config.chordSize}  •  Chord density: ${config.chordDensity}\n`;
-  summary += `Tempo: ${config.bpm} BPM\n`;
-
-  let measuresText = "";
-  for (let m=0;m<measures.length;m++){
-    measuresText += `Measure ${m+1}:\n`;
-    for (const cell of measures[m]){
-      if (config.mode === 'edo'){
-        const melName = nameMap.nameForStep[cell.mel.stepInOct];
-        measuresText += `  - Note: ${melName}  •  Dur: ${cell.dur}\n`;
-        if (cell.chord){
-          const chordNames = cell.chord.map(s => nameMap.nameForStep[s]);
-          measuresText += `    Chord: [ ${chordNames.join(", ")} ]\n`;
+        /**
+         * True Mathematical Modulo (handles negative numbers properly)
+         */
+        function trueMod(n, m) {
+            return ((n % m) + m) % m;
         }
-      } else {
-        const melName = toRatioString(...cell.mel.ratio);
-        measuresText += `  - Note: ${melName}  •  Dur: ${cell.dur}\n`;
-        if (cell.chord){
-          measuresText += `    Chord: [ ${cell.chord.map(r => toRatioString(...r)).join(", ")} ]\n`;
+
+        /**
+         * Continued Fraction Expansion helper
+         */
+        function getContinuedFractionConvergents(x, count) {
+            const results = [];
+            let val = Math.abs(x);
+            let h1 = 1, h2 = 0;
+            let k1 = 0, k2 = 1;
+
+            for (let i = 0; i < count; i++) {
+                const a = Math.floor(val);
+                const h = a * h1 + h2;
+                const k = a * k1 + k2;
+                results.push({ a, h, k, ratio: k !== 0 ? h / k : a });
+
+                h2 = h1; h1 = h;
+                k2 = k1; k1 = k;
+
+                const frac = val - a;
+                if (frac < 1e-12) {
+                    // Restart cycle smoothly if exact rational terminates
+                    val = Math.abs(x) + (i + 1) * 0.618033988749895;
+                } else {
+                    val = 1.0 / frac;
+                }
+            }
+            return results;
         }
-      }
-    }
-    measuresText += "\n";
-  }
 
-  // Playback events
-  const spb = 60 / config.bpm;
-  const events = [];
-  let tNow = 0;
-  for (let m=0;m<measures.length;m++){
-    for (const cell of measures[m]){
-      const sec = cell.dur * 4 * spb; // whole=4 beats at quarter=1 beat
-      if (config.mode === 'edo'){
-        const abs = cell.mel.stepAbs;
-        const hzMel = C4_HZ * Math.pow(2, abs / edoN) * Math.pow(2, config.transpose/12);
-        events.push({ type:'mel', t:tNow, dur:sec, f:hzMel });
-        if (cell.chord){
-          for (const s of cell.chord){
-            const delta = s - cell.mel.stepInOct;
-            const absChord = abs + delta;
-            const hzC = C4_HZ * Math.pow(2, absChord / edoN) * Math.pow(2, config.transpose/12);
-            events.push({ type:'ch', t:tNow, dur:sec, f:hzC });
-          }
+        /**
+         * Algorithm Descriptions and Default Parameter Metadata
+         */
+        const ALGO_META = {
+            weyl: {
+                label: 'Step Multiplier (α)',
+                defaultParam: '7',
+                desc: 'Generates xₙ = x₀ + n·α (or n·x₀·α for irrational seeds) and reduces modulo M. By Weyl’s Equidistribution Theorem, irrational seeds produce maximally even, non-repeating step patterns.'
+            },
+            geometric: {
+                label: 'Growth Ratio (r)',
+                defaultParam: '3/2',
+                desc: 'Generates exponential orbits xₙ = x₀ · rⁿ reduced modulo M. Using rational ratios like 3/2 or 7/4 creates spiral lattices across the equave.'
+            },
+            collatz: {
+                label: 'Odd Multiplier (a)',
+                defaultParam: '3',
+                desc: 'Applies a generalized Collatz map: if floor(x) is even, xₙ₊₁ = xₙ / 2; if odd, xₙ₊₁ = a·xₙ + 1. Works on rationals and irrationals via floor parity.'
+            },
+            logistic: {
+                label: 'Chaos Parameter (r)',
+                defaultParam: '3.99',
+                desc: 'Iterates the chaotic logistic map uₙ₊₁ = r · uₙ · (1 - uₙ) starting from the fractional part of x₀, then scales across M equave steps.'
+            },
+            continued_fraction: {
+                label: 'Scale Factor (k)',
+                defaultParam: '1',
+                desc: 'Extracts the continued fraction partial quotients [a₀; a₁, a₂, ...] and convergent numerators of x₀, mapping best rational approximations onto tuning steps.'
+            },
+            stern_brocot: {
+                label: 'Depth Bias (b)',
+                defaultParam: '1',
+                desc: 'Navigates the Stern-Brocot binary tree toward x₀, outputting the mediant numerator + denominator sums reduced modulo M.'
+            },
+            fibonacci_mod: {
+                label: 'Second Seed Offset (d)',
+                defaultParam: '1',
+                desc: 'Generalized Fibonacci recurrence xₙ = xₙ₋₁ + xₙ₋₂ initialized with x₀ and x₀ + d, reduced modulo the equave division M.'
+            },
+            digits: {
+                label: 'Radix / Base (B)',
+                defaultParam: '19',
+                desc: 'Expands the fractional part of x₀ in base B (defaulting to N), extracting successive digits modulo M.'
+            }
+        };
+
+        /**
+         * Core Sequence Generator
+         */
+        function generateOrbitSequence(algo, seed, param, length, totalModSteps) {
+            const rawValues = [];
+            
+            if (algo === 'weyl') {
+                // If seed is non-integer, multiply n * seed * param; if integer, x0 + n * param
+                const isInt = Number.isInteger(seed);
+                for (let n = 0; n < length; n++) {
+                    const val = isInt ? (seed + n * param) : (seed * (n + 1) * param);
+                    rawValues.push(val);
+                }
+            } else if (algo === 'geometric') {
+                let curr = seed;
+                for (let n = 0; n < length; n++) {
+                    rawValues.push(curr);
+                    curr = curr * param;
+                    // Prevent float overflow while preserving modular residue when param is integer
+                    if (Math.abs(curr) > 1e12 && Number.isInteger(param) && Number.isInteger(totalModSteps)) {
+                        curr = trueMod(curr, totalModSteps);
+                    }
+                }
+            } else if (algo === 'collatz') {
+                let curr = seed;
+                const mult = isNaN(param) ? 3 : param;
+                for (let n = 0; n < length; n++) {
+                    rawValues.push(curr);
+                    const parity = Math.abs(Math.floor(curr)) % 2;
+                    if (parity === 0) {
+                        curr = curr / 2.0;
+                    } else {
+                        curr = mult * curr + 1.0;
+                    }
+                }
+            } else if (algo === 'logistic') {
+                // Normalize seed into (0, 1)
+                let u = Math.abs(seed % 1);
+                if (u === 0 || u === 1) u = 0.31415926535;
+                const r = isNaN(param) ? 3.99 : param;
+                for (let n = 0; n < length; n++) {
+                    rawValues.push(u * totalModSteps);
+                    u = r * u * (1.0 - u);
+                }
+            } else if (algo === 'continued_fraction') {
+                const convs = getContinuedFractionConvergents(seed, length);
+                const scale = isNaN(param) ? 1 : param;
+                for (let n = 0; n < length; n++) {
+                    rawValues.push(convs[n].h * scale);
+                }
+            } else if (algo === 'stern_brocot') {
+                // Mediants walk toward fractional part of seed
+                const target = Math.abs(seed - Math.floor(seed)) || 0.6180339887;
+                let leftN = 0, leftD = 1;
+                let rightN = 1, rightD = 1;
+                const bias = isNaN(param) ? 1 : param;
+                for (let n = 0; n < length; n++) {
+                    const medN = leftN + rightN;
+                    const medD = leftD + rightD;
+                    rawValues.push((medN + medD) * bias);
+                    if (target < medN / medD) {
+                        rightN = medN; rightD = medD;
+                    } else {
+                        leftN = medN; leftD = medD;
+                    }
+                }
+            } else if (algo === 'fibonacci_mod') {
+                const offset = isNaN(param) ? 1 : param;
+                let a = seed;
+                let b = seed + offset;
+                for (let n = 0; n < length; n++) {
+                    rawValues.push(a);
+                    const next = a + b;
+                    a = b;
+                    b = next;
+                    if (Math.abs(a) > 1e13) {
+                        a = trueMod(a, totalModSteps);
+                        b = trueMod(b, totalModSteps);
+                    }
+                }
+            } else if (algo === 'digits') {
+                const base = (!isNaN(param) && param >= 2) ? Math.floor(param) : totalModSteps;
+                let frac = Math.abs(seed - Math.floor(seed));
+                if (frac < 1e-12) frac = Math.abs(seed) / (Math.pow(10, Math.ceil(Math.log10(Math.abs(seed) + 1))) || 10);
+                for (let n = 0; n < length; n++) {
+                    frac *= base;
+                    const digit = Math.floor(frac);
+                    rawValues.push(digit);
+                    frac -= digit;
+                    if (frac < 1e-12) frac = 0.1415926535;
+                }
+            }
+
+            return rawValues;
         }
-      } else {
-        const base = C4_HZ * Math.pow(2, config.transpose/12);
-        const r = cell.mel.ratio[0]/cell.mel.ratio[1];
-        const hzMel = base * Math.pow(2, cell.mel.octave) * r;
-        events.push({ type:'mel', t:tNow, dur:sec, f:hzMel });
-        if (cell.chord){
-          for (const rr of cell.chord){
-            const hzC = base * Math.pow(2, cell.mel.octave) * (rr[0]/rr[1]);
-            events.push({ type:'ch', t:tNow, dur:sec, f:hzC });
-          }
+
+        // State & DOM References
+        const els = {
+            divisions: document.getElementById('divisionsInput'),
+            equave: document.getElementById('equaveInput'),
+            quantize: document.getElementById('quantizeMode'),
+            span: document.getElementById('spanEquaves'),
+            seed: document.getElementById('seedInput'),
+            algo: document.getElementById('algorithmSelect'),
+            param1: document.getElementById('param1Input'),
+            param1Label: document.getElementById('param1Label'),
+            length: document.getElementById('lengthInput'),
+            voices: document.getElementById('voiceCount'),
+            algoDesc: document.getElementById('algoDescription'),
+            statusBanner: document.getElementById('statusBanner'),
+            statusText: document.getElementById('statusText'),
+            summaryBadge: document.getElementById('tuningSummaryBadge'),
+            stepSizeDisplay: document.getElementById('stepSizeDisplay'),
+            parsedSeedDisplay: document.getElementById('parsedSeedDisplay'),
+            uniqueCount: document.getElementById('uniqueCount'),
+            equaveCentsStat: document.getElementById('equaveCentsStat'),
+            arrayLabel: document.getElementById('arrayLabel'),
+            tuningTag: document.getElementById('tuningTag'),
+            outputBox: document.getElementById('stepOutputBox'),
+            tableBody: document.getElementById('iterationTableBody'),
+            canvas: document.getElementById('orbitCanvas'),
+            copyToast: document.getElementById('copyToast')
+        };
+
+        let currentData = {
+            steps: [],
+            cents: [],
+            ratios: [],
+            divisions: 19,
+            equaveRatio: 7 / 4,
+            equaveLabel: '7/4',
+            totalMod: 19
+        };
+
+        function showError(msg) {
+            els.statusText.textContent = msg;
+            els.statusBanner.classList.remove('hidden');
         }
-      }
-      tNow += sec;
-    }
-  }
 
-  return { summary, measuresText, events, nameMap, edoN, C4_HZ };
-}
+        function clearError() {
+            els.statusBanner.classList.add('hidden');
+        }
 
-/* ======== Wire up UI ======== */
-let AC = null, synth = null, playing = false, playTimer = null;
+        function applyTuningPreset(div, eq) {
+            els.divisions.value = div;
+            els.equave.value = eq;
+            if (els.algo.value === 'digits') {
+                els.param1.value = div;
+            }
+            updateAll();
+        }
 
-const el = id => document.getElementById(id);
-const state = { data: null };
+        function setSeed(val) {
+            els.seed.value = val;
+            updateAll();
+        }
 
-el('gen').addEventListener('click', () => {
-  el('err').textContent = '';
-  try {
-    const config = {
-      mode: el('mode').value,
-      seed: Number(el('seed').value),
-      edoN: Number(el('edoN').value),
-      scaleLen: Number(el('scaleLen').value),
-      jiPrimeLimit: Number(el('jiPrime').value),
-      jiSpan: Number(el('jiSpan').value),
-      tsNum: Number(el('tsNum').value),
-      tsDen: Number(el('tsDen').value),
-      measures: Number(el('measures').value),
-      allowedDurations: Array.from(document.querySelectorAll('.dur'))
-        .filter(x => x.checked).map(x => Number(x.value)).sort((a,b)=>b-a),
-      rangeOctaves: Number(el('rangeOct').value),
-      stepBias: Number(el('stepBias').value),
-      chordDensity: Number(el('chordDensity').value),
-      chordSize: Number(el('chordSize').value),
-      bpm: Number(el('bpm').value),
-      transpose: Number(el('transpose').value),
-    };
-    if (config.allowedDurations.length === 0) throw new Error("Select at least one duration.");
-    const data = generate(config);
-    state.data = data;
-    el('summary').textContent = data.summary;
-    el('measuresOut').textContent = data.measuresText;
-    el('play').disabled = false;
-    el('copy').disabled = false;
-  } catch (e){
-    el('err').textContent = String(e.message || e);
-  }
-});
+        function handleAlgoChange() {
+            const algo = els.algo.value;
+            const meta = ALGO_META[algo];
+            if (meta) {
+                els.param1Label.textContent = meta.label;
+                els.param1.value = algo === 'digits' ? els.divisions.value : meta.defaultParam;
+                els.algoDesc.textContent = meta.desc;
+            }
+            updateAll();
+        }
 
-el('play').addEventListener('click', async () => {
-  if (!state.data || playing) return;
-  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); }
-  if (!synth) synth = new Synth(AC);
-  const startAt = AC.currentTime + 0.05;
-  for (const ev of state.data.events){
-    const t = startAt + ev.t;
-    const dur = ev.dur * (ev.type === 'ch' ? 0.95 : 0.98);
-    synth.note(ev.f, t, dur, ev.type === 'ch' ? 'triangle' : 'sine');
-  }
-  playing = true;
-  const total = state.data.events.reduce((m,e)=>Math.max(m, e.t + e.dur), 0);
-  el('stop').disabled = false;
-  playTimer = setTimeout(()=>{ playing=false; el('stop').disabled = true; }, Math.ceil((total+0.2)*1000));
-});
+        /**
+         * Draw Step Orbit Lattice on Responsive Canvas
+         */
+        function drawLattice(steps, maxMod, voiceCount) {
+            const canvas = els.canvas;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
 
-el('stop').addEventListener('click', () => {
-  if (synth) synth.stopAll();
-  if (playTimer) clearTimeout(playTimer);
-  playing = false;
-  el('stop').disabled = true;
-});
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
 
-el('copy').addEventListener('click', async () => {
-  if (!state.data) return;
-  const text = el('summary').textContent + "\n" + el('measuresOut').textContent;
-  try { await navigator.clipboard.writeText(text); } catch(e){}
-});
-</script>
+            const w = rect.width;
+            const h = rect.height;
+            const padX = 28;
+            const padY = 20;
+            const plotW = w - padX * 2;
+            const plotH = h - padY * 2;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw horizontal grid lines for equave steps
+            const divisions = parseInt(els.divisions.value, 10) || 19;
+            for (let s = 0; s <= maxMod; s++) {
+                const y = padY + plotH - (s / Math.max(1, maxMod)) * plotH;
+                const isEquaveBoundary = (s % divisions === 0);
+                ctx.beginPath();
+                ctx.moveTo(padX, y);
+                ctx.lineTo(w - padX, y);
+                ctx.strokeStyle = isEquaveBoundary ? 'rgba(56, 189, 248, 0.35)' : 'rgba(35, 42, 59, 0.5)';
+                ctx.lineWidth = isEquaveBoundary ? 1.2 : 0.7;
+                ctx.stroke();
+            }
+
+            if (!steps.length) return;
+
+            const xStep = steps.length > 1 ? plotW / (steps.length - 1) : 0;
+
+            // Connect trajectory lines
+            ctx.beginPath();
+            steps.forEach((stepVal, idx) => {
+                const x = padX + idx * xStep;
+                const y = padY + plotH - (stepVal / Math.max(1, maxMod)) * plotH;
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 1.75;
+            ctx.stroke();
+
+            // Draw nodes
+            const voiceColors = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7'];
+            steps.forEach((stepVal, idx) => {
+                const x = padX + idx * xStep;
+                const y = padY + plotH - (stepVal / Math.max(1, maxMod)) * plotH;
+                const color = voiceCount > 1 ? voiceColors[idx % voiceCount] : '#38bdf8';
+
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#0b0d12';
+                ctx.stroke();
+            });
+        }
+
+        /**
+         * Main Update Loop
+         */
+        function updateAll() {
+            clearError();
+
+            const divisions = parseInt(els.divisions.value, 10);
+            const equaveStr = els.equave.value.trim();
+            const equaveRatio = evaluateMathExpr(equaveStr);
+            const span = parseInt(els.span.value, 10) || 1;
+            const quantize = els.quantize.value;
+            const seedVal = evaluateMathExpr(els.seed.value);
+            const paramVal = evaluateMathExpr(els.param1.value);
+            const length = Math.min(256, Math.max(1, parseInt(els.length.value, 10) || 24));
+            const algo = els.algo.value;
+            const voiceCount = parseInt(els.voices.value, 10) || 1;
+
+            // Validate inputs
+            if (isNaN(divisions) || divisions < 1) {
+                showError('Divisions (N) must be an integer >= 1.');
+                return;
+            }
+            if (isNaN(equaveRatio) || equaveRatio <= 1) {
+                showError('Equave ratio must evaluate to a number > 1 (e.g., 2, 3/1, 7/4).');
+                return;
+            }
+            if (isNaN(seedVal)) {
+                showError('Starting seed could not be evaluated. Try e.g. 27, 22/7, phi, pi, or sqrt(2).');
+                return;
+            }
+
+            const totalMod = divisions * span;
+            const equaveCents = 1200 * Math.log2(equaveRatio);
+            const stepCents = equaveCents / divisions;
+
+            // Update Header & Summary Badges
+            const tuningName = `${divisions}ed${equaveStr}`;
+            els.parsedSeedDisplay.textContent = `= ${Number.isInteger(seedVal) ? seedVal : seedVal.toFixed(8)}`;
+            els.stepSizeDisplay.textContent = `${stepCents.toFixed(2)}¢ / step`;
+            els.summaryBadge.textContent = `${tuningName} • ${equaveCents.toFixed(2)}¢ Equave`;
+            els.equaveCentsStat.textContent = `${equaveCents.toFixed(2)}¢`;
+            els.arrayLabel.textContent = `Equave-Reduced Step Sequence (mod ${totalMod}):`;
+            els.tuningTag.textContent = tuningName;
+
+            // Generate Raw Orbit
+            const rawOrbit = generateOrbitSequence(algo, seedVal, paramVal, length, totalMod);
+
+            // Reduce modulo totalMod & Quantize
+            const reducedSteps = rawOrbit.map(val => {
+                const modVal = trueMod(val, totalMod);
+                if (quantize === 'round') return Math.round(modVal) % totalMod;
+                if (quantize === 'floor') return Math.floor(modVal) % totalMod;
+                if (quantize === 'ceil') return Math.ceil(modVal) % totalMod;
+                return Number(modVal.toFixed(4));
+            });
+
+            // Compute Cents & Decimal Ratios for each step
+            const stepCentsArr = reducedSteps.map(s => Number((s * stepCents).toFixed(3)));
+            const ratiosArr = reducedSteps.map(s => Number(Math.pow(equaveRatio, s / divisions).toFixed(6)));
+
+            // Unique step count
+            const uniqueSteps = new Set(reducedSteps).size;
+            els.uniqueCount.textContent = `${uniqueSteps} / ${totalMod}`;
+
+            // Save state for clipboard export
+            currentData = {
+                steps: reducedSteps,
+                cents: stepCentsArr,
+                ratios: ratiosArr,
+                divisions,
+                equaveRatio,
+                equaveLabel: equaveStr,
+                totalMod
+            };
+
+            // Format Output Box
+            if (voiceCount === 1) {
+                els.outputBox.value = reducedSteps.join(', ');
+            } else {
+                // Partition into N-part voicing chords/streams
+                const lines = [];
+                for (let v = 0; v < voiceCount; v++) {
+                    const voiceSlice = reducedSteps.filter((_, idx) => idx % voiceCount === v);
+                    lines.push(`Voice ${v + 1}: [${voiceSlice.join(', ')}]`);
+                }
+                els.outputBox.value = lines.join('\n');
+            }
+
+            // Populate Table
+            els.tableBody.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            reducedSteps.forEach((stepVal, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/50 transition';
+                
+                const rawFormatted = Number.isInteger(rawOrbit[idx]) 
+                    ? rawOrbit[idx].toString() 
+                    : rawOrbit[idx].toFixed(6);
+
+                const voiceBadge = voiceCount > 1 
+                    ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">V${(idx % voiceCount) + 1}</span>` 
+                    : '<span class="text-slate-600">—</span>';
+
+                tr.innerHTML = `
+                    <td class="py-2 px-3 text-slate-400">${idx}</td>
+                    <td class="py-2 px-3 text-slate-300">${rawFormatted}</td>
+                    <td class="py-2 px-3 font-semibold text-sky-400">${stepVal}</td>
+                    <td class="py-2 px-3 text-slate-300">${stepCentsArr[idx].toFixed(2)}¢</td>
+                    <td class="py-2 px-3 text-slate-400">${ratiosArr[idx].toFixed(5)}</td>
+                    <td class="py-2 px-3">${voiceBadge}</td>
+                `;
+                fragment.appendChild(tr);
+            });
+            els.tableBody.appendChild(fragment);
+
+            // Render Lattice Canvas
+            drawLattice(reducedSteps, totalMod, voiceCount);
+        }
+
+        /**
+         * Copy helper using execCommand fallback for iFrame safety
+         */
+        function copyOutput(format) {
+            let textToCopy = '';
+            if (format === 'steps') {
+                textToCopy = currentData.steps.join(', ');
+            } else if (format === 'cents') {
+                textToCopy = currentData.cents.join(', ');
+            } else if (format === 'ratios') {
+                textToCopy = currentData.ratios.join(', ');
+            } else if (format === 'scala') {
+                // Generate valid Scala (.scl) file content for the unique sorted steps or full scale
+                const uniqueSorted = Array.from(new Set(currentData.steps))
+                    .filter(s => s > 0)
+                    .sort((a, b) => a - b);
+                const equaveCents = 1200 * Math.log2(currentData.equaveRatio);
+                const stepSize = equaveCents / currentData.divisions;
+                
+                const sclLines = [
+                    `! algorithmic_${currentData.divisions}ed_${currentData.equaveLabel.replace('/', '_')}.scl`,
+                    `Generated ${currentData.divisions}ed${currentData.equaveLabel} orbit subset (${uniqueSorted.length + 1} notes)`,
+                    ` ${uniqueSorted.length + 1}`,
+                    `!`
+                ];
+                uniqueSorted.forEach(s => {
+                    sclLines.push(` ${(s * stepSize).toFixed(4)}`);
+                });
+                sclLines.push(` ${equaveCents.toFixed(4)}`);
+                textToCopy = sclLines.join('\n');
+            }
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = textToCopy;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                els.copyToast.textContent = `Copied ${format.toUpperCase()} to clipboard!`;
+                els.copyToast.classList.remove('hidden');
+                setTimeout(() => els.copyToast.classList.add('hidden'), 2200);
+            } catch (e) {
+                showError('Unable to copy to clipboard.');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // Event Listeners
+        [els.divisions, els.equave, els.quantize, els.span, els.seed, els.param1, els.length, els.voices].forEach(el => {
+            el.addEventListener('input', updateAll);
+        });
+        els.algo.addEventListener('change', handleAlgoChange);
+        window.addEventListener('resize', () => drawLattice(currentData.steps, currentData.totalMod, parseInt(els.voices.value, 10) || 1));
+
+        // Initial Boot
+        window.onload = function() {
+            updateAll();
+        };
+    </script>
 </body>
 </html>
