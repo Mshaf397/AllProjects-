@@ -53,9 +53,17 @@
                     <p class="text-xs text-slate-400">Moment of Symmetry Scale & EDO Interval Nomenclature Engine</p>
                 </div>
             </div>
+
+            <!-- Presets -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-400 mr-1">Presets:</span>
+                <button onclick="applyPreset(5, 2, 2, 1)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Diatonic (5L 2s | 2:1)</button>
+                <button onclick="applyPreset(2, 5, 3, 2)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Mavila (2L 5s | 3:2)</button>
+                <button onclick="applyPreset(4, 2, 3, 1)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Hexany/2-Period (4L 2s | 3:1)</button>
+                <button onclick="applyPreset(6, 3, 2, 1)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">3-Period (6L 3s | 2:1)</button>
+            </div>
         </div>
     </header>
-
 
     <!-- Main Content -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -223,7 +231,7 @@
                             <th class="py-3 px-4 font-semibold">Fraction</th>
                             <th class="py-3 px-4 font-semibold">Cents</th>
                             <th class="py-3 px-4 font-semibold">Primary Interval</th>
-                            <th class="py-3 px-4 font-semibold">All Enharmonic / Chroma Spellings</th>
+                            <th class="py-3 px-4 font-semibold">All Enharmonic / Chroma Spellings (with Gen Count)</th>
                             <th class="py-3 px-4 font-semibold text-right">Status</th>
                         </tr>
                     </thead>
@@ -262,6 +270,17 @@
                 a = t;
             }
             return a || 1;
+        }
+
+        /**
+         * Applies a preset MOS signature and step size ratio
+         */
+        function applyPreset(nL, nS, sL, sS) {
+            document.getElementById('numL').value = nL;
+            document.getElementById('numS').value = nS;
+            document.getElementById('sizeL').value = sL;
+            document.getElementById('sizeS').value = sS;
+            calculateMOS();
         }
 
         /**
@@ -512,40 +531,115 @@
 
             // 4. Compute ALL intervals in the EDO (0 through edo)
             // We evaluate each major degree (including octave) shifted by k chromas (k in -maxShift..+maxShift)
+            // If an EDO step is unreachable within 1 octave, we expand to higher/lower octaves (adding/subtracting totalNotes).
             let edoBuckets = Array.from({ length: edo + 1 }, () => []);
 
             if (chroma !== 0) {
-                const allReferenceNodes = [...majorScale, octaveItem];
                 const maxShift = Math.ceil(edo / Math.abs(chroma)) + 2;
+                const genPerChroma = pNS + pNL; // Going up a chroma (+L - s) = +pNS - (-pNL) = +(pNS + pNL) generators
 
-                allReferenceNodes.forEach(node => {
-                    for (let k = -maxShift; k <= maxShift; k++) {
-                        const targetStep = node.edoStep + (k * chroma);
-                        if (targetStep >= 0 && targetStep <= edo) {
-                            // Avoid silly negative-step unisons or over-octave unisons unless exact 0 or edo
-                            if (node.degree === 1 && targetStep > Math.floor(edo / 2)) continue;
-                            if (node.degree === octaveDegree && targetStep < Math.ceil(edo / 2)) continue;
+                // Helper to populate buckets across a given octave span
+                const populateBuckets = (octaveRange) => {
+                    for (let oct = -octaveRange; oct <= octaveRange; oct++) {
+                        majorScale.forEach(node => {
+                            const extendedDegree = node.degree + (oct * totalNotes);
+                            if (extendedDegree < 1) return; // Keep intervals 1-indexed
 
-                            const name = formatIntervalName(node.quality, node.degree, k);
-                            edoBuckets[targetStep].push({
-                                name: name,
-                                baseLabel: node.label,
-                                degree: node.degree,
-                                baseQuality: node.quality,
-                                deltaChroma: k,
-                                isNatural: k === 0
+                            const baseStep = node.edoStep + (oct * edo);
+                            const baseLabel = `${node.quality}${extendedDegree}`;
+
+                            for (let k = -maxShift; k <= maxShift; k++) {
+                                const targetStep = baseStep + (k * chroma);
+                                if (targetStep >= 0 && targetStep <= edo) {
+                                    // Keep standard single-octave bounds clean unless using extended octaves
+                                    if (oct === 0 && node.degree === 1 && targetStep > Math.floor(edo / 2)) continue;
+                                    if (oct === 1 && node.degree === 1 && targetStep < Math.ceil(edo / 2)) continue;
+
+                                    const name = formatIntervalName(node.quality, extendedDegree, k);
+                                    const netGen = node.gen + (k * genPerChroma);
+
+                                    edoBuckets[targetStep].push({
+                                        name: name,
+                                        baseLabel: baseLabel,
+                                        degree: extendedDegree,
+                                        baseQuality: node.quality,
+                                        deltaChroma: k,
+                                        netGen: netGen,
+                                        octaveShift: oct,
+                                        isNatural: k === 0 && (oct === 0 || (oct === 1 && node.degree === 1))
+                                    });
+                                }
+                            }
+                        });
+                    }
+                };
+
+                // Pass 1: Standard single octave (oct = 0 and top octave unison oct = 1)
+                populateBuckets(0);
+                // Ensure the octave itself (P{totalNotes+1}) is included at step = edo
+                for (let k = -maxShift; k <= maxShift; k++) {
+                    const targetStep = edo + (k * chroma);
+                    if (targetStep >= Math.ceil(edo / 2) && targetStep <= edo) {
+                        const name = formatIntervalName('P', octaveDegree, k);
+                        edoBuckets[targetStep].push({
+                            name: name,
+                            baseLabel: octaveItem.label,
+                            degree: octaveDegree,
+                            baseQuality: 'P',
+                            deltaChroma: k,
+                            netGen: k * genPerChroma,
+                            octaveShift: 1,
+                            isNatural: k === 0
+                        });
+                    }
+                }
+
+                // Pass 2: For any EDO step still unreachable within 1 octave, search extended octaves (±1, ±2, ±3...)
+                for (let step = 0; step <= edo; step++) {
+                    if (edoBuckets[step].length === 0) {
+                        for (let octSpan = 1; octSpan <= 4; octSpan++) {
+                            const found = [];
+                            [-octSpan, octSpan].forEach(oct => {
+                                majorScale.forEach(node => {
+                                    const extendedDegree = node.degree + (oct * totalNotes);
+                                    if (extendedDegree < 1) return;
+
+                                    const baseStep = node.edoStep + (oct * edo);
+                                    const diff = step - baseStep;
+                                    if (diff % chroma === 0) {
+                                        const k = diff / chroma;
+                                        const name = formatIntervalName(node.quality, extendedDegree, k);
+                                        const netGen = node.gen + (k * genPerChroma);
+                                        found.push({
+                                            name: name,
+                                            baseLabel: `${node.quality}${extendedDegree}`,
+                                            degree: extendedDegree,
+                                            baseQuality: node.quality,
+                                            deltaChroma: k,
+                                            netGen: netGen,
+                                            octaveShift: oct,
+                                            isNatural: false
+                                        });
+                                    }
+                                });
                             });
+                            if (found.length > 0) {
+                                edoBuckets[step].push(...found);
+                                break;
+                            }
                         }
                     }
-                });
+                }
 
-                // Sort spellings within each EDO step by simplest alteration first (smallest |deltaChroma|)
+                // Sort spellings within each EDO step by simplest alteration first (smallest |deltaChroma|, then smallest |octaveShift|)
                 edoBuckets.forEach(bucket => {
                     bucket.sort((a, b) => {
                         if (Math.abs(a.deltaChroma) !== Math.abs(b.deltaChroma)) {
                             return Math.abs(a.deltaChroma) - Math.abs(b.deltaChroma);
                         }
-                        // Prefer Major/Perfect over augmented/diminished ties
+                        if (Math.abs(a.octaveShift) !== Math.abs(b.octaveShift)) {
+                            return Math.abs(a.octaveShift) - Math.abs(b.octaveShift);
+                        }
                         return a.degree - b.degree;
                     });
                 });
@@ -559,6 +653,8 @@
                             degree: node.degree,
                             baseQuality: node.quality,
                             deltaChroma: 0,
+                            netGen: node.gen,
+                            octaveShift: 0,
                             isNatural: true
                         });
                     }
@@ -638,7 +734,7 @@
                 const cardBorder = item.isPeriodMultiple && periods > 1
                     ? 'border-emerald-700/60 hover:border-emerald-500/80'
                     : 'border-slate-800 hover:border-slate-700';
-                const cents = ((item.edoStep / edo) * 1200).toFixed(3);
+                const cents = ((item.edoStep / edo) * 1200).toFixed(1);
                 const genDisplay = item.isPeriodMultiple
                     ? (idx === items.length - 1 ? '0 (8ve)' : (item.periodIndex === 0 ? '0 (Unison)' : `0 (Per ${item.periodIndex})`))
                     : (item.gen > 0 ? `+${item.gen}` : `${item.gen}`);
@@ -679,7 +775,7 @@
                 const label = edo <= 36 ? step : (isMajor ? step : '');
 
                 html += `
-                    <div title="Step ${step}\\${edo} (${((step / edo) * 1200).toFixed(3)}¢)"
+                    <div title="Step ${step}\\${edo} (${((step / edo) * 1200).toFixed(1)}¢)"
                          class="flex-1 h-full rounded flex items-center justify-center text-[10px] mono transition cursor-default select-none ${bgClass}">
                         ${label}
                     </div>
@@ -709,7 +805,7 @@
                 const spellings = edoBuckets[step] || [];
                 const primary = spellings[0];
                 const fractionStr = `${step}\\${edo}`;
-                const centsStr = `${((step / edo) * 1200).toFixed(3)}¢`;
+                const centsStr = `${((step / edo) * 1200).toFixed(2)}¢`;
 
                 // Filter by search query
                 if (searchQuery) {
@@ -735,7 +831,13 @@
                     } else if (primary.name.startsWith('d')) {
                         badgeStyle = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
                     }
-                    primaryBadge = `<span class="inline-block px-2.5 py-1 rounded-lg border mono text-sm ${badgeStyle}">${primary.name}</span>`;
+                    const primaryGenStr = primary.netGen > 0 ? `+${primary.netGen}` : `${primary.netGen}`;
+                    primaryBadge = `
+                        <div class="inline-flex items-center gap-1.5">
+                            <span class="inline-block px-2.5 py-1 rounded-lg border mono text-sm ${badgeStyle}">${primary.name}</span>
+                            <span class="text-[11px] mono text-slate-400" title="Net generators">${primaryGenStr}g</span>
+                        </div>
+                    `;
                 }
 
                 // All enharmonic spellings badges
@@ -744,12 +846,14 @@
                         const shiftTxt = s.deltaChroma === 0
                             ? 'natural'
                             : (s.deltaChroma > 0 ? `+${s.deltaChroma}c` : `${s.deltaChroma}c`);
+                        const genStr = s.netGen > 0 ? `+${s.netGen}g` : `${s.netGen}g`;
                         const pillStyle = s.isNatural
                             ? 'bg-indigo-950/80 border-indigo-700/60 text-indigo-200'
                             : 'bg-slate-800/80 border-slate-700/80 text-slate-300';
                         return `
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs mono ${pillStyle}" title="From ${s.baseLabel} (${shiftTxt})">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-xs mono ${pillStyle}" title="From ${s.baseLabel} (${shiftTxt}) | Generators: ${genStr}">
                                 <span class="font-semibold">${s.name}</span>
+                                <span class="text-[10px] text-amber-400/90">${genStr}</span>
                                 <span class="text-[10px] text-slate-400">(${s.baseLabel}${s.deltaChroma === 0 ? '' : (s.deltaChroma > 0 ? '+' + s.deltaChroma : s.deltaChroma)})</span>
                             </span>
                         `;
