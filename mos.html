@@ -805,7 +805,7 @@
                 const spellings = edoBuckets[step] || [];
                 const primary = spellings[0];
                 const fractionStr = `${step}\\${edo}`;
-                const centsStr = `${((step / edo) * 1200).toFixed(2)}¢`;
+                const centsStr = `${((step / edo) * 1200).toFixed(3)}¢`;
 
                 // Filter by search query
                 if (searchQuery) {
