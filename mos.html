@@ -686,16 +686,16 @@
             document.getElementById('statEdoFormula').textContent = `${nL}×${sL} + ${nS}×${sS} = ${edo}`;
 
             document.getElementById('statGenRange').textContent = `${brightGenInfo.minFrac} to ${brightGenInfo.maxFrac}`;
-            const minCents = (brightGenInfo.minVal * 1200).toFixed(1);
-            const maxCents = (brightGenInfo.maxVal * 1200).toFixed(1);
+            const minCents = (brightGenInfo.minVal * 1200).toFixed(3);
+            const maxCents = (brightGenInfo.maxVal * 1200).toFixed(3);
             document.getElementById('statGenRangeCents').textContent = `${minCents}¢ — ${maxCents}¢`;
 
             const gActive = gcd(activeGenSteps, edo);
             document.getElementById('statGenCurrent').textContent = `${activeGenSteps / gActive}\\${edo / gActive}`;
             document.getElementById('statChroma').textContent = chroma;
 
-            const c21 = (brightGenInfo.genAt2to1 * 1200).toFixed(1);
-            const c31 = (brightGenInfo.genAt3to1 * 1200).toFixed(1);
+            const c21 = (brightGenInfo.genAt2to1 * 1200).toFixed(3);
+            const c31 = (brightGenInfo.genAt3to1 * 1200).toFixed(3);
             document.getElementById('statGenVerify').textContent = `3:1 (${c31}¢) > 2:1 (${c21}¢) ${brightGenInfo.isBrightValid ? '✓' : '✗'}`;
 
             document.getElementById('statNotes').textContent = `${totalNotes} notes`;
@@ -734,7 +734,7 @@
                 const cardBorder = item.isPeriodMultiple && periods > 1
                     ? 'border-emerald-700/60 hover:border-emerald-500/80'
                     : 'border-slate-800 hover:border-slate-700';
-                const cents = ((item.edoStep / edo) * 1200).toFixed(1);
+                const cents = ((item.edoStep / edo) * 1200).toFixed(3);
                 const genDisplay = item.isPeriodMultiple
                     ? (idx === items.length - 1 ? '0 (8ve)' : (item.periodIndex === 0 ? '0 (Unison)' : `0 (Per ${item.periodIndex})`))
                     : (item.gen > 0 ? `+${item.gen}` : `${item.gen}`);
@@ -775,7 +775,7 @@
                 const label = edo <= 36 ? step : (isMajor ? step : '');
 
                 html += `
-                    <div title="Step ${step}\\${edo} (${((step / edo) * 1200).toFixed(1)}¢)"
+                    <div title="Step ${step}\\${edo} (${((step / edo) * 1200).toFixed(3)}¢)"
                          class="flex-1 h-full rounded flex items-center justify-center text-[10px] mono transition cursor-default select-none ${bgClass}">
                         ${label}
                     </div>
